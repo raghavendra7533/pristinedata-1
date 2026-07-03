@@ -195,7 +195,7 @@ export interface PlaybookListItem {
   id: string;
   accountId: string;
   accountName: string;
-  status: "Active" | "Paused";
+  status: "Active" | "Inactive" | "Closed-Won" | "Closed-Lost";
   lastUpdated: string;
   nextAction: string;
 }

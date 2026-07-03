@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useUserProfileStore } from "@/lib/si/userProfileStore";
 
-type Category = "All" | "CRM" | "Email" | "Calendar" | "Messaging";
+type Category = "All" | "CRM" | "Email" | "Calendar" | "Messaging" | "Notetaker";
 
 interface Integration {
   id: string;
@@ -12,7 +14,8 @@ interface Integration {
   category: Exclude<Category, "All">;
   description: string;
   badge?: "Recommended";
-  icon: string;
+  icon?: string;
+  domain?: string; // when set, renders a favicon logo instead of `icon`
   brandBg: string; // light bg class; paired with dark: override
   brandBgDark: string;
 }
@@ -84,6 +87,25 @@ const INTEGRATIONS: Integration[] = [
     brandBg: "bg-green-50",
     brandBgDark: "dark:bg-green-950/40",
   },
+  {
+    id: "fathom",
+    name: "Fathom",
+    category: "Notetaker",
+    description: "Auto-sync call recordings and notes into playbooks as they happen.",
+    badge: "Recommended",
+    domain: "fathom.video",
+    brandBg: "bg-violet-50",
+    brandBgDark: "dark:bg-violet-950/40",
+  },
+  {
+    id: "granola",
+    name: "Granola",
+    category: "Notetaker",
+    description: "Pull AI-generated meeting notes straight into your account playbooks.",
+    domain: "granola.ai",
+    brandBg: "bg-amber-50",
+    brandBgDark: "dark:bg-amber-950/40",
+  },
 ];
 
 const COMING_SOON: ComingSoonIntegration[] = [
@@ -92,7 +114,7 @@ const COMING_SOON: ComingSoonIntegration[] = [
   { id: "li-nav", name: "LinkedIn Sales Navigator", icon: "logos:linkedin-icon", brandBg: "bg-blue-50", brandBgDark: "dark:bg-blue-950/40" },
 ];
 
-const CATEGORIES: Category[] = ["All", "CRM", "Email", "Calendar", "Messaging"];
+const CATEGORIES: Category[] = ["All", "CRM", "Email", "Calendar", "Messaging", "Notetaker"];
 
 // ─── StatusBadge ──────────────────────────────────────────────────────────────
 
@@ -169,8 +191,16 @@ function IntegrationCard({
     >
       {/* Logo + badge */}
       <div className="flex items-start justify-between gap-2">
-        <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0", integration.brandBg, integration.brandBgDark)}>
-          <Icon icon={integration.icon} className="h-7 w-7" />
+        <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden", integration.brandBg, integration.brandBgDark)}>
+          {integration.domain ? (
+            <img
+              src={`https://www.google.com/s2/favicons?sz=64&domain=${integration.domain}`}
+              alt={integration.name}
+              className="h-7 w-7 object-contain"
+            />
+          ) : (
+            <Icon icon={integration.icon!} className="h-7 w-7" />
+          )}
         </div>
         <StatusBadge connected={connected} badge={integration.badge} />
       </div>
@@ -361,8 +391,21 @@ function Banner({ variant, onDismiss }: { variant: "zero" | "partial"; onDismiss
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function SIIntegrations({ embedded = false }: { embedded?: boolean }) {
-  const [activeCategory, setActiveCategory] = useState<Category>("All");
-  const [connectedIds, setConnectedIds] = useState<Set<string>>(new Set());
+  const [searchParams] = useSearchParams();
+  const categoryParam = searchParams.get("category");
+  const initialCategory: Category =
+    categoryParam?.toLowerCase() === "notetaker" ? "Notetaker" : "All";
+
+  const connectedNotetaker = useUserProfileStore((s) => s.profile?.connectedNotetaker);
+  const setProfile = useUserProfileStore((s) => s.setProfile);
+
+  const [activeCategory, setActiveCategory] = useState<Category>(initialCategory);
+  const [connectedIds, setConnectedIds] = useState<Set<string>>(() => {
+    const notetakerIntegration = INTEGRATIONS.find(
+      (i) => i.category === "Notetaker" && i.name === connectedNotetaker
+    );
+    return notetakerIntegration ? new Set([notetakerIntegration.id]) : new Set();
+  });
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [disconnectConfirm, setDisconnectConfirm] = useState<string | null>(null);
   const [notifiedIds, setNotifiedIds] = useState<Set<string>>(new Set());
@@ -382,19 +425,34 @@ export default function SIIntegrations({ embedded = false }: { embedded?: boolea
       : INTEGRATIONS.filter((i) => i.category === activeCategory);
 
   const handleConnect = (id: string) => {
-    setConnectedIds((prev) => new Set([...prev, id]));
-    const name = INTEGRATIONS.find((i) => i.id === id)?.name ?? id;
+    const integration = INTEGRATIONS.find((i) => i.id === id);
+    if (integration?.category === "Notetaker") {
+      // Only one notetaker can be active at a time
+      setConnectedIds((prev) => {
+        const next = new Set([...prev].filter((cid) => INTEGRATIONS.find((i) => i.id === cid)?.category !== "Notetaker"));
+        next.add(id);
+        return next;
+      });
+      setProfile({ connectedNotetaker: integration.name });
+    } else {
+      setConnectedIds((prev) => new Set([...prev, id]));
+    }
+    const name = integration?.name ?? id;
     toast.success(`${name} connected successfully.`);
   };
 
   const handleDisconnectConfirm = (id: string) => {
+    const integration = INTEGRATIONS.find((i) => i.id === id);
     setConnectedIds((prev) => {
       const next = new Set(prev);
       next.delete(id);
       return next;
     });
+    if (integration?.category === "Notetaker") {
+      setProfile({ connectedNotetaker: null });
+    }
     setDisconnectConfirm(null);
-    const name = INTEGRATIONS.find((i) => i.id === id)?.name ?? id;
+    const name = integration?.name ?? id;
     toast(`${name} disconnected.`);
   };
 
@@ -447,6 +505,7 @@ export default function SIIntegrations({ embedded = false }: { embedded?: boolea
                         cat === "CRM" ? "solar:database-linear" :
                         cat === "Email" ? "solar:letter-linear" :
                         cat === "Calendar" ? "solar:calendar-linear" :
+                        cat === "Notetaker" ? "solar:microphone-3-linear" :
                         "solar:chat-round-linear"
                       }
                       className="h-4 w-4 flex-shrink-0"

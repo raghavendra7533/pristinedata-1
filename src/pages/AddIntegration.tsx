@@ -9,6 +9,7 @@ import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
 import { ConnectIntegrationDialog } from "@/components/integrations/ConnectIntegrationDialog";
 import { ManageIntegrationSheet } from "@/components/integrations/ManageIntegrationSheet";
+import { useUserProfileStore } from "@/lib/si/userProfileStore";
 
 const availableIntegrations = [
   { id: "sf", name: "Salesforce", category: "CRM", description: "Sync accounts, contacts, leads, and opportunities", isConnected: true, icon: "logos:salesforce", popular: true },
@@ -47,6 +48,7 @@ const categoryIcons = {
 
 export default function AddIntegration() {
   const navigate = useNavigate();
+  const setProfile = useUserProfileStore((s) => s.setProfile);
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [connectDialogOpen, setConnectDialogOpen] = useState(false);
@@ -324,6 +326,11 @@ export default function AddIntegration() {
         open={connectDialogOpen}
         onOpenChange={setConnectDialogOpen}
         integration={selectedIntegration}
+        onConnected={(integration) => {
+          if (integration.category === "Meeting Notes") {
+            setProfile({ connectedNotetaker: integration.name });
+          }
+        }}
       />
 
       <ManageIntegrationSheet

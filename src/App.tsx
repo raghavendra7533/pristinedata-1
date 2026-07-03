@@ -18,9 +18,7 @@ import SISearchResults from "./pages/si/SISearchResults";
 import SIPersonPlaybook from "./pages/si/SIPersonPlaybook";
 import SIMarketIntelligence from "./pages/si/SIMarketIntelligence";
 import SIOnboarding from "./pages/si/SIOnboarding";
-import SIOnboardingWizard from "./pages/si/SIOnboardingWizard";
 import SILanding from "./pages/si/SILanding";
-import SISignUp from "./pages/si/SISignUp";
 import SISignIn from "./pages/si/SISignIn";
 import SIPricingPage from "./pages/si/SIPricingPage";
 import SICreditManagement from "./pages/si/SICreditManagement";
@@ -119,11 +117,7 @@ const App = () => (
           <Route path="/onboarding/integrations" element={<OnboardingIntegrations />} />
           {/* SI Product Routes */}
           <Route path="/si/onboarding" element={<SIOnboarding />} />
-          <Route path="/si/onboard" element={<SIOnboardingWizard />} />
-          <Route path="/si/start" element={<SIOnboardingWizard />} />
           <Route path="/landing" element={<SILanding />} />
-          {/* Replaced by SIOnboardingWizard — kept for reference */}
-          {/* <Route path="/sign-up" element={<SISignUp />} /> */}
           <Route path="/signup" element={<SIOnboarding />} />
           <Route path="/sign-in" element={<SISignIn />} />
           <Route element={<SILayout />}>

@@ -1,10 +1,21 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useUserProfileStore } from "@/lib/si/userProfileStore";
-import type { ICPConfig, WatchlistAccount } from "@/lib/si/types";
-import { MOCK_WATCHLIST_ACCOUNTS } from "@/lib/si/mockData";
+import type { ICPConfig, SignalType } from "@/lib/si/types";
+import { SIGNAL_TYPES } from "@/lib/si/constants";
+import { MOCK_ICP_RESULTS } from "@/lib/si/mockData";
 import logoLight from "@/assets/Pristine Data AI Logo.svg";
+
+type SignalDelivery = "platform" | "daily_email" | "weekly_email";
+
+const FREQUENCY_OPTIONS: Array<{ key: SignalDelivery; label: string; icon: string }> = [
+  { key: "platform", label: "Real-time", icon: "solar:bolt-linear" },
+  { key: "daily_email", label: "Daily digest", icon: "solar:letter-linear" },
+  { key: "weekly_email", label: "Weekly digest", icon: "solar:calendar-linear" },
+];
+
+const ACCOUNT_SUGGESTIONS = MOCK_ICP_RESULTS.map((a) => a.companyName);
 
 // ─── Role category helper ────────────────────────────────────────────────────
 
@@ -353,7 +364,7 @@ function Step1Email({ onSubmit }: Step1Props) {
         <h2 className="text-[2rem] font-bold text-white leading-tight">
           Live signals.<br />Right now.
         </h2>
-        <p className="text-xs text-indigo-400">Accounts matching your ICP — already moving</p>
+        
       </div>
       <FloatingSignalFeed />
     </div>
@@ -597,8 +608,7 @@ function Step2Discovery({ email, enriched, icp, onContinue }: Step2DiscoveryProp
       <div className="relative flex items-center justify-center w-full" style={{ height: 220 }}>
         <RadarRings />
         <div className="relative z-10 flex gap-12">
-          <AnimatedStat value={847} label="Accounts scanned" />
-          <AnimatedStat value={23}  label="Live signals" />
+          <AnimatedStat value={847} label="Leads scanned" />
           <AnimatedStat value={7.4} label="Content IQ" decimals={1} />
         </div>
       </div>
@@ -609,8 +619,7 @@ function Step2Discovery({ email, enriched, icp, onContinue }: Step2DiscoveryProp
 
   const mobileTop = (
     <div className="w-full flex items-center justify-around px-6 py-4">
-      <AnimatedStat value={847} label="Accounts" />
-      <AnimatedStat value={23}  label="Signals" />
+      <AnimatedStat value={847} label="Leads scanned" />
       <AnimatedStat value={7.4} label="Content IQ" decimals={1} />
     </div>
   );
@@ -922,160 +931,199 @@ function Step4Loading({ role, onDone }: Step4Props) {
   );
 }
 
-// ─── Step 4 — Watchlist Seeding ──────────────────────────────────────────────
+// ─── Step 3 — Watchlist Domain Entry ─────────────────────────────────────────
 
-interface Step4WatchlistProps {
-  onFinish: (selected: WatchlistAccount[]) => void;
-  onSkip: () => void;
+interface Step3WatchlistProps {
+  onContinue: (accounts: string[], signals: SignalType[], frequency: SignalDelivery) => void;
 }
 
-function Step4Watchlist({ onFinish, onSkip }: Step4WatchlistProps) {
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<WatchlistAccount[]>([]);
-  const [open, setOpen] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+function Step3Watchlist({ onContinue }: Step3WatchlistProps) {
+  const [accounts, setAccounts] = useState<string[]>([]);
+  const [inputValue, setInputValue] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [signals, setSignals] = useState<SignalType[]>(
+    Object.keys(SIGNAL_TYPES) as SignalType[]
+  );
+  const [frequency, setFrequency] = useState<SignalDelivery>("platform");
 
-  const filtered = query.trim().length === 0
-    ? []
-    : MOCK_WATCHLIST_ACCOUNTS.filter((a) => {
-        const q = query.toLowerCase();
-        return (
-          !selected.some((s) => s.id === a.id) &&
-          (a.accountName.toLowerCase().includes(q) || a.domain.toLowerCase().includes(q))
-        );
-      }).slice(0, 6);
+  const suggestions = inputValue.trim()
+    ? ACCOUNT_SUGGESTIONS.filter(
+        (name) =>
+          name.toLowerCase().includes(inputValue.trim().toLowerCase()) &&
+          !accounts.includes(name)
+      ).slice(0, 6)
+    : [];
 
-  function select(account: WatchlistAccount) {
-    if (selected.length >= 3 || selected.some((s) => s.id === account.id)) return;
-    setSelected((prev) => [...prev, account]);
-    setQuery("");
-    setOpen(false);
-    inputRef.current?.focus();
+  function addAccount(name: string) {
+    const trimmed = name.trim();
+    if (!trimmed || accounts.includes(trimmed) || accounts.length >= 20) return;
+    setAccounts((prev) => [...prev, trimmed]);
+    setInputValue("");
+    setShowSuggestions(false);
   }
 
-  function remove(id: string) {
-    setSelected((prev) => prev.filter((s) => s.id !== id));
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    addAccount(inputValue);
+  }
+
+  function removeAccount(name: string) {
+    setAccounts((prev) => prev.filter((a) => a !== name));
+  }
+
+  function toggleSignal(key: SignalType) {
+    setSignals((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
   }
 
   const panel = (
-    <div className="flex flex-col items-center gap-6 w-full max-w-[280px] text-center">
-      <h2 className="text-[2rem] font-bold text-white leading-tight">
-        Your pipeline<br />starts here.
-      </h2>
-      <p className="text-xs text-indigo-400">Pristine watches these accounts and surfaces buying moments the moment they happen.</p>
-      <div className="flex flex-col gap-3 w-full">
-        {["Hiring signals", "Funding rounds", "Leadership changes", "Tech stack shifts"].map((sig) => (
-          <div key={sig} className="flex items-center gap-3 bg-white/10 border border-white/15 rounded-xl px-3 py-2.5">
-            <Icon icon="solar:bell-bing-bold" className="w-4 h-4 text-indigo-300 shrink-0" />
-            <span className="text-sm text-white text-left">{sig}</span>
-          </div>
-        ))}
+    <div className="flex flex-col items-center gap-6 w-full max-w-[280px]">
+      <div className="flex flex-col gap-1.5 text-center">
+        <h2 className="text-[2rem] font-bold text-white leading-tight">
+          Live signals.<br />Right now.
+        </h2>
+        <p className="text-xs text-indigo-400">Accounts matching your ICP — already moving</p>
       </div>
+      <FloatingSignalFeed />
     </div>
   );
 
   const mobileTop = (
     <div className="w-full flex items-center justify-between px-6 py-4">
       <img src={logoLight} alt="Pristine" className="h-6 w-auto" />
-      <OnboardingDots step={4} total={4} />
+      <OnboardingDots step={3} total={4} />
     </div>
   );
 
   return (
-    <SplitLayout panel={panel} mobileTop={mobileTop} panelTagline="Track signals. Close faster.">
+    <SplitLayout panel={panel} mobileTop={mobileTop}>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <OnboardingDots step={4} total={4} />
-          <h1 className="text-2xl font-semibold text-[#0F0F0F] mt-3">Add your first accounts to watch</h1>
-          <p className="text-sm text-[#6B7280]">We'll track signals and surface buying moments for these accounts.</p>
+          <OnboardingDots step={3} total={4} />
+          <h1 className="text-2xl font-semibold text-[#0F0F0F] mt-3">Add accounts you're already tracking</h1>
+          <p className="text-sm text-[#6B7280]">We'll start watching these for signals immediately. You can add more anytime.</p>
         </div>
 
-        {/* Selected chips */}
-        {selected.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {selected.map((acc) => (
-              <span
-                key={acc.id}
-                className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-xs font-medium text-[#4338CA]"
-              >
-                {acc.accountName}
-                <button
-                  type="button"
-                  onClick={() => remove(acc.id)}
-                  className="w-3.5 h-3.5 rounded-full bg-[#C7D2FE] hover:bg-[#A5B4FC] flex items-center justify-center transition-colors"
-                  aria-label={`Remove ${acc.accountName}`}
-                >
-                  <Icon icon="solar:close-circle-bold" className="w-3 h-3 text-[#4338CA]" />
-                </button>
-              </span>
-            ))}
+        {/* Add Accounts */}
+        <div className="flex flex-col gap-2 relative">
+          <div className="flex items-center justify-between">
+            <label className="text-sm font-medium text-[#374151]">Add Accounts</label>
+            <span className="text-xs text-[#9CA3AF]">{accounts.length}/20</span>
           </div>
-        )}
-
-        {/* Search input */}
-        <div className="relative">
-          <div className="relative flex items-center">
-            <Icon icon="solar:magnifer-linear" className="absolute left-3 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
-              onFocus={() => setOpen(true)}
-              onBlur={() => setTimeout(() => setOpen(false), 150)}
-              placeholder={selected.length >= 3 ? "Max 3 accounts selected" : "Search by company name or domain…"}
-              disabled={selected.length >= 3}
-              className="w-full border border-[#E5E7EB] rounded-lg pl-9 pr-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors disabled:bg-[#F9FAFB] disabled:cursor-not-allowed"
-            />
-          </div>
-
-          {/* Dropdown suggestions */}
-          {open && filtered.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-20 overflow-hidden">
-              {filtered.map((acc) => (
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => { setInputValue(e.target.value); setShowSuggestions(true); }}
+            onKeyDown={handleKeyDown}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
+            placeholder='Type a company name — e.g. "Clari"'
+            className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
+          />
+          {showSuggestions && suggestions.length > 0 && (
+            <div className="absolute top-[68px] left-0 right-0 z-10 bg-white border border-[#E5E7EB] rounded-lg shadow-lg overflow-hidden">
+              {suggestions.map((name) => (
                 <button
-                  key={acc.id}
+                  key={name}
                   type="button"
-                  onMouseDown={() => select(acc)}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[#F9FAFB] transition-colors text-left"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => addAccount(name)}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#111827] hover:bg-[#F3F4F6] transition-colors text-left"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-white border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
-                    <img
-                      src={`https://logo.clearbit.com/${acc.domain}`}
-                      alt={acc.accountName}
-                      className="w-full h-full object-contain p-0.5"
-                      onError={(e) => { e.currentTarget.style.display = "none"; }}
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[#111827] truncate">{acc.accountName}</p>
-                    <p className="text-xs text-[#9CA3AF] truncate">{acc.domain}</p>
-                  </div>
+                  <Icon icon="solar:buildings-2-bold" className="w-4 h-4 text-[#9CA3AF]" />
+                  {name}
                 </button>
+              ))}
+            </div>
+          )}
+          {accounts.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-1">
+              {accounts.map((account) => (
+                <span
+                  key={account}
+                  className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full bg-[#F3F4F6] text-xs font-medium text-[#374151]"
+                >
+                  {account}
+                  <button
+                    type="button"
+                    onClick={() => removeAccount(account)}
+                    className="flex items-center justify-center hover:text-[#6B7280] transition-colors"
+                    aria-label={`Remove ${account}`}
+                  >
+                    <Icon icon="solar:close-circle-bold" className="w-3.5 h-3.5 text-[#9CA3AF]" />
+                  </button>
+                </span>
               ))}
             </div>
           )}
         </div>
 
-        <p className="text-xs text-[#9CA3AF] -mt-2">Select up to 3 accounts</p>
+        {/* Signals */}
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-medium text-[#374151]">Signals you care about</label>
+          <div className="grid grid-cols-2 gap-2">
+            {(Object.keys(SIGNAL_TYPES) as SignalType[]).map((key) => {
+              const checked = signals.includes(key);
+              return (
+                <label
+                  key={key}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer transition-colors ${
+                    checked ? "border-[#6366F1] bg-[#EEF2FF] text-[#4F46E5]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleSignal(key)}
+                    className="w-3.5 h-3.5 rounded accent-[#6366F1]"
+                  />
+                  <span className="truncate">{SIGNAL_TYPES[key].label}</span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
 
-        {/* CTAs */}
-        <div className="flex flex-col gap-3 pt-2">
+        {/* Frequency */}
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-medium text-[#374151]">How often should we send these?</label>
+          <div className="flex gap-2">
+            {FREQUENCY_OPTIONS.map((opt) => {
+              const active = frequency === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setFrequency(opt.key)}
+                  className={`flex-1 flex flex-col items-center gap-1.5 py-2.5 rounded-lg border text-xs font-medium transition-colors ${
+                    active ? "border-[#6366F1] bg-[#EEF2FF] text-[#4F46E5]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
+                  }`}
+                >
+                  <Icon icon={opt.icon} className="w-4 h-4" />
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 pt-1">
           <button
             type="button"
-            onClick={() => onFinish(selected)}
-            disabled={selected.length === 0}
+            onClick={() => onContinue(accounts, signals, frequency)}
+            disabled={accounts.length === 0}
             className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Add to watchlist &amp; finish
+            Start watching
           </button>
-          <button
-            type="button"
-            onClick={onSkip}
-            className="text-center text-sm text-[#6B7280] hover:text-[#374151] transition-colors"
-          >
-            Skip for now
-          </button>
+          <p className="text-xs text-[#9CA3AF] text-center mt-2">
+            No accounts yet?{" "}
+            <button type="button" onClick={() => onContinue([], signals, frequency)} className="text-[#6366F1] hover:underline font-medium">
+              Skip this step
+            </button>
+          </p>
         </div>
       </div>
     </SplitLayout>
@@ -1089,7 +1137,6 @@ type WizardStep = 1 | 2 | 3 | 4;
 export default function SIOnboarding() {
   const navigate = useNavigate();
   const setProfile = useUserProfileStore((s) => s.setProfile);
-  const addWatchedAccount = useUserProfileStore((s) => s.addWatchedAccount);
 
   const [step, setStep] = useState<WizardStep>(1);
   const [email, setEmail] = useState("");
@@ -1100,10 +1147,11 @@ export default function SIOnboarding() {
     location: "San Francisco, CA",
   });
   const [role, setRole] = useState<RoleId>("ae");
+  const [watchedDomains, setWatchedDomains] = useState<string[]>([]);
 
   // ICP silent detection — fires once when loading screen mounts
   useEffect(() => {
-    if (step !== 3) return;
+    if (step !== 4) return;
     const profile = useUserProfileStore.getState().profile;
     if (!profile) return;
     const detectedICP = deriveICPFromCompany(
@@ -1119,7 +1167,6 @@ export default function SIOnboarding() {
   function handleStep1(data: Step1Data) {
     const domain = data.email.split("@")[1] ?? "";
     setEmail(data.email);
-    // TODO: Replace with real enrichment API call using domain
     const result = mockEnrichDomain(domain);
     setEnriched(result);
     setProfile({
@@ -1140,23 +1187,9 @@ export default function SIOnboarding() {
     setStep(3);
   }
 
-  function handleLoadingDone() {
+  function handleDone() {
     setProfile({ onboardingCompleted: true });
-    const category = getRoleCategory(role);
-    if (category === "sdr") {
-      navigate("/si/icp");
-    } else {
-      setStep(4);
-    }
-  }
-
-  function handleWatchlistFinish(selected: WatchlistAccount[]) {
-    selected.forEach((acc) => addWatchedAccount(acc));
-    navigate("/si/watchlist");
-  }
-
-  function handleWatchlistSkip() {
-    navigate("/si/watchlist");
+    navigate("/si/dashboard");
   }
 
   if (step === 1) return <Step1Email onSubmit={handleStep1} />;
@@ -1169,11 +1202,19 @@ export default function SIOnboarding() {
         onContinue={handleStep2Continue}
       />
     );
-  if (step === 3) return <Step4Loading role={role} onDone={handleLoadingDone} />;
-  return (
-    <Step4Watchlist
-      onFinish={handleWatchlistFinish}
-      onSkip={handleWatchlistSkip}
-    />
-  );
+  if (step === 3)
+    return (
+      <Step3Watchlist
+        onContinue={(accounts, signals, frequency) => {
+          setWatchedDomains(accounts);
+          setProfile({
+            watchedDomains: accounts,
+            signalPreferences: signals,
+            signalDelivery: frequency,
+          });
+          setStep(4);
+        }}
+      />
+    );
+  return <Step4Loading role={role} onDone={handleDone} />;
 }

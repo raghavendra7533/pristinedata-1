@@ -2,17 +2,25 @@ import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { MOCK_PLAYBOOK_LIST, MOCK_WATCHLIST_ACCOUNTS } from "@/lib/si/mockData";
-import { SIGNAL_TYPES } from "@/lib/si/constants";
 
-type SignalChip = "all" | "funding" | "hiring" | "intent" | "leadership";
+type StatusChip = "all" | "Active" | "Inactive" | "Closed-Won" | "Closed-Lost";
 
-const SIGNAL_CHIPS: Array<{ key: SignalChip; label: string }> = [
+const STATUS_CHIPS: Array<{ key: StatusChip; label: string }> = [
   { key: "all", label: "All" },
-  { key: "funding", label: "Funding" },
-  { key: "hiring", label: "Hiring" },
-  { key: "intent", label: "Intent" },
-  { key: "leadership", label: "Leadership" },
+  { key: "Active", label: "Active" },
+  { key: "Inactive", label: "Inactive" },
+  { key: "Closed-Won", label: "Closed-Won" },
+  { key: "Closed-Lost", label: "Closed-Lost" },
 ];
+
+const SIGNAL_META: Record<string, { label: string; color: string; bg: string }> = {
+  new_funding:       { label: "NEW FUNDING",   color: "var(--si-signal-funding)",    bg: "rgba(217,119,6,0.1)"   },
+  intent_surge:      { label: "INTENT SURGE",  color: "var(--si-signal-intent)",     bg: "rgba(124,58,237,0.1)"  },
+  hiring_surge:      { label: "HIRING SURGE",  color: "var(--si-signal-hiring)",     bg: "rgba(37,99,235,0.1)"   },
+  tech_change:       { label: "TECH CHANGE",   color: "var(--si-signal-tech)",       bg: "rgba(5,150,105,0.1)"   },
+  leadership_change: { label: "LEADERSHIP",    color: "var(--si-signal-leadership)", bg: "rgba(219,39,119,0.1)"  },
+  expansion:         { label: "EXPANSION",     color: "var(--si-signal-expansion)",  bg: "rgba(234,88,12,0.1)"   },
+};
 
 const accountMap = new Map(MOCK_WATCHLIST_ACCOUNTS.map((a) => [a.id, a]));
 
@@ -26,28 +34,78 @@ function formatRelative(iso: string): string {
   return `${Math.floor(diffDays / 7)}w ago`;
 }
 
-function intentColor(score: number): string {
-  if (score >= 80) return "#10B981";
-  if (score >= 60) return "#F59E0B";
-  if (score >= 40) return "#6366F1";
-  return "#94A3B8";
+function urgencyFromId(id: string): number {
+  const n = id.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  return (n % 3) + 3;
+}
+
+function UrgencyDots({ level }: { level: number }) {
+  return (
+    <div className="flex items-center gap-[3px]">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span
+          key={i}
+          style={{
+            display: "inline-block",
+            width: 7, height: 7,
+            borderRadius: "50%",
+            backgroundColor: i <= level ? "var(--si-signal-funding)" : "var(--si-card-border)",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function AccountInitialBadge({ name, domain, size = 34 }: { name: string; domain?: string; size?: number }) {
+  const colors = ["#6366F1", "#7C3AED", "#2563EB", "#059669", "#D97706", "#DB2777"];
+  const idx = name.charCodeAt(0) % colors.length;
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (domain && !imgFailed) {
+    return (
+      <div style={{ width: size, height: size, borderRadius: "50%", overflow: "hidden", flexShrink: 0, border: "1px solid #E5E7EB", backgroundColor: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <img
+          src={`https://www.google.com/s2/favicons?sz=64&domain=${domain}`}
+          alt={name}
+          style={{ width: size * 0.6, height: size * 0.6, objectFit: "contain" }}
+          onError={() => setImgFailed(true)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        width: size, height: size,
+        borderRadius: "50%",
+        backgroundColor: colors[idx],
+        display: "flex", alignItems: "center", justifyContent: "center",
+        fontWeight: 700,
+        fontSize: size * 0.4,
+        color: "#fff",
+        flexShrink: 0,
+        letterSpacing: "-0.01em",
+      }}
+    >
+      {name.slice(0, 1).toUpperCase()}
+    </div>
+  );
 }
 
 export default function SIPlaybookList() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  const [signalFilter, setSignalFilter] = useState<SignalChip>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusChip>("all");
 
   const filtered = useMemo(() => {
     return MOCK_PLAYBOOK_LIST.filter((pb) => {
       if (search && !pb.accountName.toLowerCase().includes(search.toLowerCase())) return false;
-      if (signalFilter !== "all") {
-        const acc = accountMap.get(pb.accountId);
-        if (!acc?.signals.some((s) => s.type.includes(signalFilter))) return false;
-      }
+      if (statusFilter !== "all" && pb.status !== statusFilter) return false;
       return true;
     });
-  }, [search, signalFilter]);
+  }, [search, statusFilter]);
 
   const activeCount = MOCK_PLAYBOOK_LIST.filter((p) => p.status === "Active").length;
 
@@ -75,14 +133,14 @@ export default function SIPlaybookList() {
         </div>
       </div>
 
-      {/* Signal filter chips */}
+      {/* Status filter chips */}
       <div className="flex items-center gap-2">
-        {SIGNAL_CHIPS.map((chip) => (
+        {STATUS_CHIPS.map((chip) => (
           <button
             key={chip.key}
-            onClick={() => setSignalFilter(chip.key)}
+            onClick={() => setStatusFilter(chip.key)}
             className={
-              signalFilter === chip.key
+              statusFilter === chip.key
                 ? "bg-[--si-primary] text-white rounded-full px-3 py-1 text-sm font-medium transition-colors"
                 : "border border-[--si-card-border] rounded-full px-3 py-1 text-sm text-[--si-text-secondary] hover:bg-gray-50 transition-colors"
             }
@@ -97,7 +155,7 @@ export default function SIPlaybookList() {
         <div className="rounded-[12px] border border-[--si-card-border] bg-[--si-card-bg] p-12 flex flex-col items-center gap-3 text-center">
           <Icon icon="solar:notebook-bookmark-linear" className="w-10 h-10 text-[--si-text-muted]" />
           <p className="text-sm text-[--si-text-secondary] max-w-sm">
-            {search || signalFilter !== "all"
+            {search || statusFilter !== "all"
               ? "No playbooks match your filters."
               : "No active playbooks yet. Open an account from your watchlist and click Start Playbook."}
           </p>
@@ -106,88 +164,105 @@ export default function SIPlaybookList() {
         <div className="flex flex-col gap-3">
           {filtered.map((pb) => {
             const account = accountMap.get(pb.accountId);
-            const topSignals = account?.signals
+            const topSignal = account?.signals
               .slice()
-              .sort((a, b) => new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime())
-              .slice(0, 3) ?? [];
-            const accentColor = topSignals[0] ? SIGNAL_TYPES[topSignals[0].type]?.color : "#6366F1";
-            const score = account?.intentScore ?? 0;
+              .sort((a, b) => new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime())[0];
+            const meta = topSignal ? SIGNAL_META[topSignal.type] : undefined;
+            const urgency = urgencyFromId(pb.id);
 
             return (
               <div
                 key={pb.id}
-                className="rounded-[12px] flex flex-col"
+                className="rounded-[12px] px-[18px] py-[14px]"
                 style={{
                   border: "1px solid var(--si-card-border)",
-                  borderLeft: `3px solid ${accentColor}`,
                   boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
                   backgroundColor: "var(--si-card-bg)",
                 }}
               >
-                {/* Main row */}
-                <div className="flex items-center gap-5 px-5 py-4">
-
-                  {/* Favicon + name */}
-                  <div className="flex items-center gap-3 w-52 shrink-0">
-                    <img
-                      src={`https://www.google.com/s2/favicons?sz=32&domain=${account?.domain}`}
-                      alt={pb.accountName}
-                      className="w-8 h-8 rounded-lg object-contain flex-shrink-0 bg-gray-50 p-0.5 border border-[--si-card-border]"
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[15px] font-semibold text-[--si-text-primary]">{pb.accountName}</span>
+                {/* Top row */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 flex-1 min-w-0">
+                    <AccountInitialBadge name={pb.accountName} domain={account?.domain} size={34} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <button
+                          onClick={() => navigate(`/si/accounts/${pb.accountId}`)}
+                          className="text-[13px] font-bold text-[--si-text-primary] hover:text-[--si-primary] transition-colors"
+                        >
+                          {pb.accountName}
+                        </button>
+                        {account?.domain && (
+                          <span className="text-[11px] text-[--si-text-muted]">{account.domain}</span>
+                        )}
+                        {meta && (
+                          <span
+                            className="text-[9px] font-extrabold tracking-wide px-[7px] py-[2px] rounded-[5px]"
+                            style={{ backgroundColor: meta.bg, color: meta.color }}
+                          >
+                            {meta.label}
+                          </span>
+                        )}
                         <span
                           className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                            pb.status === "Active" ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-400"
+                            pb.status === "Active"
+                              ? "bg-emerald-50 text-emerald-600"
+                              : pb.status === "Closed-Won"
+                              ? "bg-indigo-50 text-indigo-600"
+                              : pb.status === "Closed-Lost"
+                              ? "bg-red-50 text-red-500"
+                              : "bg-gray-100 text-gray-400"
                           }`}
                         >
                           {pb.status}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[--si-text-muted] mt-0.5">{formatRelative(pb.lastUpdated)}</p>
+                      <p className="text-xs leading-relaxed text-[--si-text-secondary] mt-[5px]">
+                        <span className="font-semibold text-[--si-text-primary]">Next step: </span>
+                        {pb.nextAction}
+                      </p>
                     </div>
                   </div>
+                  <span className="text-[11px] text-[--si-text-muted] flex-shrink-0 mt-0.5">
+                    {formatRelative(pb.lastUpdated)}
+                  </span>
+                </div>
 
-                  {/* Intent score */}
-                  <div className="flex flex-col items-center shrink-0 w-14">
-                    <span className="text-2xl font-black leading-none" style={{ color: intentColor(score) }}>
-                      {score}
-                    </span>
-                    <span className="text-[10px] text-[--si-text-muted] mt-0.5">Intent</span>
+                {/* Bottom row */}
+                <div
+                  className="flex items-center justify-between mt-3 pt-[10px]"
+                  style={{ borderTop: "1px solid var(--si-card-border)" }}
+                >
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => navigate(`/si/accounts/${pb.accountId}`)}
+                      className="flex items-center gap-[5px] text-[11px] font-semibold px-3 py-[5px] rounded-[7px]"
+                      style={{
+                        backgroundColor: "var(--si-bg)",
+                        color: "var(--si-text-secondary)",
+                        border: "1px solid var(--si-card-border)",
+                      }}
+                    >
+                      <Icon icon="solar:buildings-2-linear" width={11} />
+                      View Account
+                    </button>
+                    <button
+                      onClick={() => navigate(`/si/playbook/${pb.accountId}`)}
+                      className="flex items-center gap-[5px] text-[11px] font-bold px-3 py-[5px] rounded-[7px]"
+                      style={{
+                        backgroundColor: "rgba(99,102,241,0.08)",
+                        color: "var(--si-primary)",
+                        border: "1px solid rgba(99,102,241,0.18)",
+                      }}
+                    >
+                      <Icon icon="solar:document-text-linear" width={11} />
+                      View Playbook
+                    </button>
                   </div>
-
-                  {/* Signal badges */}
-                  <div className="flex items-center gap-1.5 flex-wrap w-52 shrink-0">
-                    {topSignals.map((s) => {
-                      const cfg = SIGNAL_TYPES[s.type];
-                      return (
-                        <span
-                          key={s.id}
-                          className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                          style={{ backgroundColor: cfg.color + "18", color: cfg.color, border: `1px solid ${cfg.color}30` }}
-                        >
-                          {cfg.label}
-                        </span>
-                      );
-                    })}
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-medium text-[--si-text-muted]">Urgency</span>
+                    <UrgencyDots level={urgency} />
                   </div>
-
-                  {/* Next action */}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-semibold text-[--si-text-muted] uppercase tracking-wide mb-1">Next Action</p>
-                    <p className="text-[13px] text-[--si-text-primary] leading-snug line-clamp-2">{pb.nextAction}</p>
-                  </div>
-
-                  {/* CTA */}
-                  <button
-                    onClick={() => navigate(`/si/playbook/${pb.accountId}`)}
-                    className="flex items-center gap-2 bg-[--si-primary] hover:bg-[--si-primary-hover] text-white text-sm font-medium px-4 py-2 rounded-full whitespace-nowrap transition-colors flex-shrink-0"
-                  >
-                    <Icon icon="solar:notebook-bookmark-linear" className="w-4 h-4" />
-                    Open Playbook
-                  </button>
                 </div>
               </div>
             );

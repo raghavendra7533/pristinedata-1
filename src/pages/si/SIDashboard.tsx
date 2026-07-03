@@ -2,7 +2,7 @@ import { useState, useMemo, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useUserProfileStore } from "@/lib/si/userProfileStore";
-import { MOCK_SIGNALS, MOCK_WATCHLIST_ACCOUNTS } from "@/lib/si/mockData";
+import { MOCK_SIGNALS, MOCK_WATCHLIST_ACCOUNTS, MOCK_PLAYBOOKS } from "@/lib/si/mockData";
 import type { SignalType } from "@/lib/si/types";
 
 // ─── Mock data ──────────────────────────────────────────────────────────────
@@ -45,69 +45,6 @@ const STATS = [
   { label: "NEW SIGNALS",       value: 17, sub: "3 high priority",          subColor: "#10B981", icon: "solar:pulse-2-bold",                  iconColor: "#6366F1" },
   { label: "OPEN TASKS",        value: 5,  sub: "2 overdue",                subColor: "#EF4444", icon: "solar:checklist-minimalistic-bold",   iconColor: "#F59E0B" },
   { label: "WATCHLIST",         value: 12, sub: "4 active signals",         subColor: "#6366F1", icon: "solar:bookmark-bold",                 iconColor: "#8B5CF6" },
-];
-
-const QUEUE_ITEMS = [
-  {
-    id: "q1",
-    task: "Follow up",
-    company: "Clari",
-    contact: "Sarah Kim, VP Finance",
-    signal: "Series E closed 7d ago — budget cycle opens Q3",
-    signalIcon: "solar:bolt-bold",
-    badge: "Now",
-    badgeColor: "#EF4444",
-    meta: "Overdue · 7 days since last touch",
-    done: false,
-  },
-  {
-    id: "q2",
-    task: "Send deck",
-    company: "Clearbit",
-    contact: "3 decision-makers",
-    signal: "Intent surge · buying window closing in ~3 days",
-    signalIcon: "solar:bolt-bold",
-    badge: "Now",
-    badgeColor: "#EF4444",
-    meta: "Overdue · created 3 days ago",
-    done: false,
-  },
-  {
-    id: "q3",
-    task: "LinkedIn connect",
-    company: "Gong",
-    contact: "SDR hiring lead",
-    signal: "Hiring surge · warm intro via James L.",
-    signalIcon: "solar:users-group-rounded-bold",
-    badge: "Today",
-    badgeColor: "#F59E0B",
-    meta: "Due today",
-    done: false,
-  },
-  {
-    id: "q4",
-    task: "Prep discovery call",
-    company: "Outreach",
-    contact: "",
-    signal: "Call Thu 2pm · no-touch risk (22 days)",
-    signalIcon: "solar:calendar-bold",
-    badge: "Thu",
-    badgeColor: "#9CA3AF",
-    meta: "Due Thursday",
-    done: false,
-  },
-  {
-    id: "q5",
-    task: "Research Salesloft migration path",
-    company: "",
-    contact: "",
-    signal: "",
-    signalIcon: "",
-    badge: "",
-    badgeColor: "",
-    meta: "Done · 9:14 AM",
-    done: true,
-  },
 ];
 
 const FILTER_TABS: { key: "all" | SignalType; label: string }[] = [
@@ -220,11 +157,6 @@ export default function SIDashboard() {
   );
   const heroAccount = shuffledBriefAccounts[0];
   const bestCallAccount = shuffledBriefAccounts[1] ?? shuffledBriefAccounts[0];
-  const [checkedItems, setCheckedItems] = useState<Set<string>>(
-    () => new Set(QUEUE_ITEMS.filter((q) => q.done).map((q) => q.id))
-  );
-  const toggleItem = (id: string) =>
-    setCheckedItems((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
@@ -332,6 +264,115 @@ export default function SIDashboard() {
       {/* ── Body ────────────────────────────────────────────────────────── */}
       <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
 
+        {/* ── HERO BANNER: full width, CTA on the right ────────────────── */}
+        <div
+          style={{
+            width: "100%",
+            borderRadius: 14,
+            padding: "24px 28px",
+            background: "linear-gradient(135deg, #080D1A 0%, #0F0A2E 50%, #111827 100%)",
+            border: "1px solid rgba(99,102,241,0.18)",
+            boxShadow: "0 0 40px rgba(99,102,241,0.08), inset 0 1px 0 rgba(255,255,255,0.04)",
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 24,
+            boxSizing: "border-box",
+          }}
+        >
+          <div style={{
+            position: "absolute", top: 0, right: 0, bottom: 0,
+            width: 220, borderRadius: "0 14px 14px 0",
+            background: "radial-gradient(ellipse at top right, rgba(99,102,241,0.12) 0%, transparent 65%)",
+            pointerEvents: "none", zIndex: 0,
+          }} />
+
+          <div style={{ position: "relative", zIndex: 1, minWidth: 0 }}>
+            <p
+              style={{
+                ...displayFont,
+                fontSize: 22,
+                fontWeight: 800,
+                color: "#fff",
+                lineHeight: 1.35,
+                letterSpacing: "-0.02em",
+              }}
+            >
+              You have a{" "}
+              <em
+                style={{
+                  fontFamily: "'Instrument Serif', Georgia, serif",
+                  fontStyle: "italic",
+                  fontWeight: 400,
+                  fontSize: 26,
+                  background: "linear-gradient(90deg, #A5B4FC, #818CF8)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                }}
+              >
+                3-day window
+              </em>
+              {" "}on{" "}
+              <span style={{ color: "#E0E7FF", fontWeight: 800 }}>{heroAccount.name}.</span>
+            </p>
+            <p style={{ fontSize: 13, color: "#6B7DB3", marginTop: 8, lineHeight: 1.55 }}>
+              Intent surge started 8 days ago — buying windows like this typically close in 10–12 days.
+            </p>
+
+            {/* Signal evidence chips */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
+              {[
+                { icon: "solar:bolt-bold",              label: "Intent surge · 8d active",     color: "#A78BFA", bg: "rgba(139,92,246,0.12)",  border: "rgba(139,92,246,0.2)"  },
+                { icon: "solar:users-group-rounded-bold", label: "3 decision-makers ID'd",     color: "#67E8F9", bg: "rgba(6,182,212,0.1)",    border: "rgba(6,182,212,0.18)"  },
+                { icon: "solar:hourglass-bold",         label: "Window closes ~3d",            color: "#FCA5A5", bg: "rgba(239,68,68,0.1)",    border: "rgba(239,68,68,0.18)"  },
+              ].map((chip) => (
+                <span
+                  key={chip.label}
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 5,
+                    padding: "4px 10px", borderRadius: 999,
+                    backgroundColor: chip.bg,
+                    border: `1px solid ${chip.border}`,
+                    fontSize: 11, fontWeight: 600,
+                    color: chip.color,
+                    letterSpacing: "0.01em",
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  }}
+                >
+                  <Icon icon={chip.icon} width={10} />
+                  {chip.label}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={() => navigate(`/si/playbook/${heroAccount.id}`)}
+            style={{
+              position: "relative",
+              zIndex: 1,
+              flexShrink: 0,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "8px 16px",
+              borderRadius: 999,
+              background: "linear-gradient(135deg, #6366F1, #818CF8)",
+              color: "#fff",
+              fontSize: 12,
+              fontWeight: 700,
+              border: "none",
+              cursor: "pointer",
+              letterSpacing: "0.01em",
+              whiteSpace: "nowrap",
+            }}
+          >
+            View Opp Playbook
+            <Icon icon="solar:arrow-right-linear" width={13} />
+          </button>
+        </div>
+
         {/* ── THIN METRICS BAR ─────────────────────────────────────────── */}
         <div
           style={{
@@ -341,7 +382,6 @@ export default function SIDashboard() {
             borderRadius: 8,
             padding: "0 16px",
             height: 36,
-            marginBottom: 12,
           }}
         >
           {STATS.map((s, i) => (
@@ -410,109 +450,10 @@ export default function SIDashboard() {
           </div>
         )}
 
-        {/* ── HERO ROW: Hero Banner + Best Call side by side ───────────── */}
+        {/* ── Best Call to Make Today + AI Morning Brief side by side ──── */}
         <div style={{ display: "flex", gap: 20, alignItems: "stretch" }}>
 
-          {/* Left: Hero Banner */}
-          <div
-            style={{
-              flex: 1,
-              borderRadius: 14,
-              padding: "24px 28px",
-              background: "linear-gradient(135deg, #080D1A 0%, #0F0A2E 50%, #111827 100%)",
-              border: "1px solid rgba(99,102,241,0.18)",
-              boxShadow: "0 0 40px rgba(99,102,241,0.08), inset 0 1px 0 rgba(255,255,255,0.04)",
-              position: "relative",
-            }}
-          >
-            <div style={{
-              position: "absolute", top: 0, right: 0, bottom: 0,
-              width: 220, borderRadius: "0 14px 14px 0",
-              background: "radial-gradient(ellipse at top right, rgba(99,102,241,0.12) 0%, transparent 65%)",
-              pointerEvents: "none", zIndex: 0,
-            }} />
-            <p
-              style={{
-                ...displayFont,
-                fontSize: 22,
-                fontWeight: 800,
-                color: "#fff",
-                lineHeight: 1.35,
-                letterSpacing: "-0.02em",
-                position: "relative",
-              }}
-            >
-              You have a{" "}
-              <em
-                style={{
-                  fontFamily: "'Instrument Serif', Georgia, serif",
-                  fontStyle: "italic",
-                  fontWeight: 400,
-                  fontSize: 26,
-                  background: "linear-gradient(90deg, #A5B4FC, #818CF8)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                3-day window
-              </em>
-              {" "}on{" "}
-              <span style={{ color: "#E0E7FF", fontWeight: 800 }}>{heroAccount.name}.</span>
-            </p>
-            <p style={{ fontSize: 13, color: "#6B7DB3", marginTop: 8, lineHeight: 1.55, position: "relative" }}>
-              Intent surge started 8 days ago — buying windows like this typically close in 10–12 days.
-            </p>
-            <button
-              onClick={() => navigate(`/si/playbook/${heroAccount.id}`)}
-              style={{
-                marginTop: 16,
-                position: "relative",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "8px 16px",
-                borderRadius: 999,
-                background: "linear-gradient(135deg, #6366F1, #818CF8)",
-                color: "#fff",
-                fontSize: 12,
-                fontWeight: 700,
-                border: "none",
-                cursor: "pointer",
-                letterSpacing: "0.01em",
-              }}
-            >
-              View Opp Playbook
-              <Icon icon="solar:arrow-right-linear" width={13} />
-            </button>
-
-            {/* Signal evidence chips */}
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16, flexWrap: "wrap", position: "relative" }}>
-              {[
-                { icon: "solar:bolt-bold",              label: "Intent surge · 8d active",     color: "#A78BFA", bg: "rgba(139,92,246,0.12)",  border: "rgba(139,92,246,0.2)"  },
-                { icon: "solar:users-group-rounded-bold", label: "3 decision-makers ID'd",     color: "#67E8F9", bg: "rgba(6,182,212,0.1)",    border: "rgba(6,182,212,0.18)"  },
-                { icon: "solar:hourglass-bold",         label: "Window closes ~3d",            color: "#FCA5A5", bg: "rgba(239,68,68,0.1)",    border: "rgba(239,68,68,0.18)"  },
-              ].map((chip) => (
-                <span
-                  key={chip.label}
-                  style={{
-                    display: "inline-flex", alignItems: "center", gap: 5,
-                    padding: "4px 10px", borderRadius: 999,
-                    backgroundColor: chip.bg,
-                    border: `1px solid ${chip.border}`,
-                    fontSize: 11, fontWeight: 600,
-                    color: chip.color,
-                    letterSpacing: "0.01em",
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  }}
-                >
-                  <Icon icon={chip.icon} width={10} />
-                  {chip.label}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Right: Best Call to Make Today */}
+          {/* Left: Best Call to Make Today */}
           <div
             style={{
               width: 300,
@@ -561,92 +502,90 @@ export default function SIDashboard() {
               </button>
             </div>
           </div>
-        </div>
 
-        {/* ── AI MORNING BRIEF ─────────────────────────────────────────── */}
-        <div style={cardStyle}>
-          <div
-            style={{
-              display: "flex", alignItems: "center", gap: 10,
-              padding: "14px 20px 12px",
-              borderBottom: "1px solid var(--si-card-border)",
-            }}
-          >
+          {/* Right: AI Morning Brief */}
+          <div style={{ ...cardStyle, flex: 1, minWidth: 0 }}>
             <div
               style={{
-                width: 28, height: 28, borderRadius: 8,
-                background: "linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15))",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                flexShrink: 0,
+                display: "flex", alignItems: "center", gap: 10,
+                padding: "14px 20px 12px",
+                borderBottom: "1px solid var(--si-card-border)",
               }}
             >
-              <Icon icon="solar:stars-bold-duotone" width={14} style={{ color: "#A5B4FC" }} />
+              <div
+                style={{
+                  width: 28, height: 28, borderRadius: 8,
+                  background: "linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15))",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <Icon icon="solar:stars-bold-duotone" width={14} style={{ color: "#A5B4FC" }} />
+              </div>
+              <span style={labelStyle}>✦ AI Morning Brief · {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" })}</span>
             </div>
-            <span style={labelStyle}>✦ AI Morning Brief · {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" })}</span>
-          </div>
 
-          <div style={{ padding: "14px 20px 16px" }}>
-            <p
-              style={{
-                ...displayFont,
-                fontSize: 13,
-                fontWeight: 700,
-                color: "var(--si-primary)",
-                marginBottom: 14,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              3 accounts in your book are in active buying motion.
-            </p>
+            <div style={{ padding: "14px 20px 16px" }}>
+              <p
+                style={{
+                  ...displayFont,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: "var(--si-primary)",
+                  marginBottom: 14,
+                  letterSpacing: "-0.01em",
+                }}
+              >
+                3 accounts in your book are in active buying motion.
+              </p>
 
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              {shuffledBriefAccounts.map((acct, i) => (
-                <div
-                  key={acct.id}
-                  style={{
-                    display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16,
-                    padding: "11px 0",
-                    borderBottom: i < MORNING_BRIEF_ACCOUNTS.length - 1 ? "1px solid var(--si-card-border)" : "none",
-                  }}
-                >
-                  <p style={{ fontSize: 12.5, lineHeight: 1.55, color: "var(--si-text-secondary)", flex: 1 }}>
-                    <button
-                      onClick={() => navigate(`/si/accounts/${acct.id}`)}
-                      style={{ ...displayFont, fontWeight: 700, color: "var(--si-text-primary)", background: "none", border: "none", padding: 0, cursor: "pointer" }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = "var(--si-primary)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = "var(--si-text-primary)")}
-                    >{acct.name}</button>
-                    {" — "}
-                    {acct.context}
-                  </p>
-                  <button
-                    onClick={() => navigate(`/si/playbook/${acct.id}`)}
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                {shuffledBriefAccounts.map((acct, i) => (
+                  <div
+                    key={acct.id}
                     style={{
-                      ...CTA_BUTTON[acct.ctaStyle],
-                      ...displayFont,
-                      fontSize: 11,
-                      fontWeight: 700,
-                      padding: "5px 12px",
-                      borderRadius: 7,
-                      cursor: "pointer",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                      letterSpacing: "0.01em",
+                      display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16,
+                      padding: "11px 0",
+                      borderBottom: i < MORNING_BRIEF_ACCOUNTS.length - 1 ? "1px solid var(--si-card-border)" : "none",
                     }}
                   >
-                    {acct.cta}
-                  </button>
-                </div>
-              ))}
+                    <p style={{ fontSize: 12.5, lineHeight: 1.55, color: "var(--si-text-secondary)", flex: 1 }}>
+                      <button
+                        onClick={() => navigate(`/si/accounts/${acct.id}`)}
+                        style={{ ...displayFont, fontWeight: 700, color: "var(--si-text-primary)", background: "none", border: "none", padding: 0, cursor: "pointer" }}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = "var(--si-primary)")}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = "var(--si-text-primary)")}
+                      >{acct.name}</button>
+                      {" — "}
+                      {acct.context}
+                    </p>
+                    <button
+                      onClick={() => navigate(`/si/playbook/${acct.id}`)}
+                      style={{
+                        ...CTA_BUTTON[acct.ctaStyle],
+                        ...displayFont,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        padding: "5px 12px",
+                        borderRadius: 7,
+                        cursor: "pointer",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        letterSpacing: "0.01em",
+                      }}
+                    >
+                      {acct.cta}
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* ── BOTTOM ROW: signals + sidebar ────────────────────────────── */}
-        <div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
-
-          {/* LEFT: Priority Signals */}
-          <div style={{ flex: 1, minWidth: 0, height: "100%", overflowY: "auto" }}>
+        {/* ── Priority Signals ──────────────────────────────────────────── */}
+        <div>
+          <div>
             <div>
               {/* Section header */}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
@@ -707,6 +646,7 @@ export default function SIDashboard() {
                   if (!account) return null;
                   const meta = SIGNAL_META[signal.type] ?? { label: signal.type, color: "#6366F1", bg: "rgba(99,102,241,0.1)" };
                   const urgency = urgencyFromId(signal.id);
+                  const hasPlaybook = !!MOCK_PLAYBOOKS[signal.accountId];
 
                   return (
                     <div
@@ -783,6 +723,20 @@ export default function SIDashboard() {
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <button
+                            onClick={() => navigate(`/si/accounts/${account.id}`)}
+                            style={{
+                              display: "flex", alignItems: "center", gap: 5,
+                              ...displayFont, fontSize: 11, fontWeight: 600,
+                              padding: "5px 12px", borderRadius: 7, cursor: "pointer",
+                              backgroundColor: "var(--si-bg)",
+                              color: "var(--si-text-secondary)",
+                              border: "1px solid var(--si-card-border)",
+                            }}
+                          >
+                            <Icon icon="solar:buildings-2-linear" width={11} />
+                            View Account
+                          </button>
+                          <button
                             onClick={() => navigate(`/si/playbook/${signal.accountId}`)}
                             style={{
                               display: "flex", alignItems: "center", gap: 5,
@@ -793,22 +747,8 @@ export default function SIDashboard() {
                               border: "1px solid rgba(99,102,241,0.18)",
                             }}
                           >
-                            <Icon icon="solar:letter-linear" width={11} />
-                            Draft outreach
-                          </button>
-                          <button
-                            onClick={() => navigate(`/si/playbook/${signal.accountId}`)}
-                            style={{
-                              display: "flex", alignItems: "center", gap: 5,
-                              ...displayFont, fontSize: 11, fontWeight: 600,
-                              padding: "5px 12px", borderRadius: 7, cursor: "pointer",
-                              backgroundColor: "var(--si-bg)",
-                              color: "var(--si-text-secondary)",
-                              border: "1px solid var(--si-card-border)",
-                            }}
-                          >
-                            <Icon icon="solar:document-text-linear" width={11} />
-                            View playbook
+                            <Icon icon={hasPlaybook ? "solar:document-text-linear" : "solar:bolt-linear"} width={11} />
+                            {hasPlaybook ? "View Playbook" : "Generate Playbook"}
                           </button>
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -834,82 +774,7 @@ export default function SIDashboard() {
                 </button>
               </div>
             </div>
-          </div>{/* end left signals column */}
-
-          {/* ── RIGHT SIDEBAR: Queue only ──────────────────────────────── */}
-          <div style={{ width: 300, flexShrink: 0, display: "flex", flexDirection: "column", gap: 0, position: "sticky", top: 57, borderRadius: 16, overflow: "hidden", border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-
-            {/* Queue header */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 18px 10px" }}>
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--si-text-primary)" }}>
-                Your Queue · {QUEUE_ITEMS.filter(q => !checkedItems.has(q.id)).length} open
-              </span>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "#EF4444", backgroundColor: "rgba(239,68,68,0.08)", padding: "2px 8px", borderRadius: 999 }}>
-                2 overdue
-              </span>
-            </div>
-
-            {/* Queue items — top 3 */}
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              {QUEUE_ITEMS.slice(0, 3).map((item, i) => {
-                const checked = checkedItems.has(item.id);
-                const isOverdue = item.badgeColor === "#EF4444";
-                return (
-                  <div
-                    key={item.id}
-                    style={{
-                      display: "flex", alignItems: "flex-start", gap: 10,
-                      padding: "10px 18px",
-                      borderTop: "1px solid var(--si-card-border)",
-                      backgroundColor: checked ? "rgba(0,0,0,0.02)" : "transparent",
-                    }}
-                  >
-                    {/* Checkbox */}
-                    <button
-                      onClick={() => toggleItem(item.id)}
-                      style={{
-                        marginTop: 2, width: 18, height: 18, borderRadius: 5, flexShrink: 0,
-                        border: checked ? "none" : "1.5px solid #D1D5DB",
-                        backgroundColor: checked ? "#14B8A6" : "transparent",
-                        cursor: "pointer",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                      }}
-                    >
-                      {checked && <Icon icon="solar:check-read-bold" width={11} style={{ color: "#fff" }} />}
-                    </button>
-
-                    {/* Content */}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 6 }}>
-                        <p style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35, color: "var(--si-text-primary)", textDecoration: checked ? "line-through" : "none", opacity: checked ? 0.45 : 1 }}>
-                          {item.task}{item.company ? ` · ${item.company}` : ""}
-                          {item.contact ? <span style={{ color: "var(--si-text-secondary)", fontWeight: 500 }}>{` → ${item.contact}`}</span> : null}
-                        </p>
-                        {item.badge && !checked && (
-                          <span style={{
-                            flexShrink: 0, fontSize: 10, fontWeight: 700,
-                            padding: "2px 8px", borderRadius: 999,
-                            backgroundColor: `${item.badgeColor}18`,
-                            color: item.badgeColor,
-                          }}>
-                            {item.badge}
-                          </span>
-                        )}
-                      </div>
-                      {item.signal && !checked && (
-                        <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 3 }}>
-                          <Icon icon={item.signalIcon} width={11} style={{ color: "#14B8A6", flexShrink: 0 }} />
-                          <span style={{ fontSize: 11, color: "#14B8A6", lineHeight: 1.4 }}>{item.signal}</span>
-                        </div>
-                      )}
-                      <p style={{ fontSize: 11, color: isOverdue ? "#EF4444" : "var(--si-text-muted)", marginTop: 2 }}>{item.meta}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
-
         </div>
       </div>
     </div>

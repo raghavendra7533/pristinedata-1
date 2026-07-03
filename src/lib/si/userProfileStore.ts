@@ -12,6 +12,8 @@ interface UserProfile {
   signalDelivery: "platform" | "daily_email" | "weekly_email";
   role: string;
   linkedin?: string;
+  watchedDomains?: string[];
+  connectedNotetaker?: string | null;
 }
 
 type PlanId = "free" | "starter" | "pro";

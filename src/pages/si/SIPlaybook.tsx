@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { MOCK_WATCHLIST_ACCOUNTS, MOCK_PLAYBOOKS } from "@/lib/si/mockData";
+import { useUserProfileStore } from "@/lib/si/userProfileStore";
 import type { PlaybookData, Stakeholder } from "@/lib/si/types";
 import { AccountContextPanel } from "@/components/si/playbook/AccountContextPanel";
 import { PlaybookTabs } from "@/components/si/playbook/PlaybookTabs";
@@ -12,6 +13,7 @@ import { AddStakeholderModal } from "@/components/si/shared/AddStakeholderModal"
 export default function SIPlaybook() {
   const { accountId } = useParams<{ accountId: string }>();
   const navigate = useNavigate();
+  const connectedNotetaker = useUserProfileStore((s) => s.profile?.connectedNotetaker);
 
   const account =
     MOCK_WATCHLIST_ACCOUNTS.find((a) => a.id === accountId) ?? MOCK_WATCHLIST_ACCOUNTS[0];
@@ -198,6 +200,8 @@ export default function SIPlaybook() {
           open={showNotesModal}
           onClose={() => setShowNotesModal(false)}
           onSave={handleSaveNotes}
+          connectedNotetaker={connectedNotetaker}
+          onConnectNotetaker={() => navigate("/si/settings?tab=integrations&category=notetaker")}
         />
 
         {/* Tab content */}

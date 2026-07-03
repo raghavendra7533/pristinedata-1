@@ -21,6 +21,7 @@ interface ConnectIntegrationSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   integration: any;
+  onConnected?: (integration: any) => void;
 }
 
 const categoryIcons: Record<string, any> = {
@@ -29,7 +30,7 @@ const categoryIcons: Record<string, any> = {
   "Meeting notes": Video,
 };
 
-export function ConnectIntegrationDialog({ open, onOpenChange, integration }: ConnectIntegrationSheetProps) {
+export function ConnectIntegrationDialog({ open, onOpenChange, integration, onConnected }: ConnectIntegrationSheetProps) {
   const [testing, setTesting] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [testPassed, setTestPassed] = useState(false);
@@ -56,6 +57,7 @@ export function ConnectIntegrationDialog({ open, onOpenChange, integration }: Co
     setTimeout(() => {
       setConnecting(false);
       onOpenChange(false);
+      onConnected?.(integration);
       toast({
         title: "Integration connected",
         description: `${integration.name} is now connected. First sync will start in a few minutes.`,

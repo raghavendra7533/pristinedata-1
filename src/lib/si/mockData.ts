@@ -874,7 +874,7 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     id: "pb-gong",
     accountId: "acc-gong",
     accountName: "Gong",
-    status: "Paused",
+    status: "Inactive",
     lastUpdated: daysAgo(9),
     nextAction: "Re-engage once mid-market launch settles",
   },
@@ -885,6 +885,22 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     status: "Active",
     lastUpdated: daysAgo(4),
     nextAction: "Follow up on EMEA expansion with localization angle",
+  },
+  {
+    id: "pb-outreach",
+    accountId: "acc-outreach",
+    accountName: "Outreach",
+    status: "Closed-Won",
+    lastUpdated: daysAgo(14),
+    nextAction: "Kick off onboarding call with the RevOps team",
+  },
+  {
+    id: "pb-salesloft",
+    accountId: "acc-salesloft",
+    accountName: "Salesloft",
+    status: "Closed-Lost",
+    lastUpdated: daysAgo(20),
+    nextAction: "Revisit in Q3 once budget cycle resets",
   },
 ];
 
