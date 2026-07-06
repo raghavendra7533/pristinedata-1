@@ -160,6 +160,8 @@ function MutualActionPlanCard({ items }: { items: MutualActionItem[] }) {
 const tabs = ["Actions", "Deep Dive", "Intel", "Strategy", "Call Prep"] as const;
 type Tab = typeof tabs[number];
 
+const CALL_PREP_TOPICS = ["Discovery", "Talking Points", "Objection Handling"] as const;
+
 export default function SIAccountView() {
   const { accountId } = useParams<{ accountId: string }>();
   const navigate = useNavigate();
@@ -167,6 +169,7 @@ export default function SIAccountView() {
   const [activeTab, setActiveTab] = useState<Tab>("Actions");
   const [showAddModal, setShowAddModal] = useState(false);
   const [localStakeholders, setLocalStakeholders] = useState<Stakeholder[]>([]);
+  const [callPrepTopic, setCallPrepTopic] = useState<"Discovery" | "Talking Points" | "Objection Handling">("Discovery");
 
   const account = MOCK_WATCHLIST_ACCOUNTS.find((a) => a.id === accountId);
   const playbook = accountId ? MOCK_PLAYBOOKS[accountId] : undefined;
@@ -835,6 +838,122 @@ export default function SIAccountView() {
               {!playbook && (
                 <p className="text-sm text-[--si-text-muted]">No strategy generated yet.</p>
               )}
+            </div>
+          )}
+
+          {/* ── Call Prep ── */}
+          {activeTab === "Call Prep" && (
+            <div className="flex flex-col gap-5">
+
+              {/* Topic pill selector */}
+              <div className="flex gap-2">
+                {CALL_PREP_TOPICS.map((topic) => (
+                  <button
+                    key={topic}
+                    onClick={() => setCallPrepTopic(topic)}
+                    className={`text-sm px-4 py-2 rounded-full border transition-colors ${
+                      callPrepTopic === topic
+                        ? "bg-[--si-primary] text-white border-[--si-primary] font-semibold"
+                        : "border-[--si-card-border] text-[--si-text-secondary] hover:text-[--si-text-primary]"
+                    }`}
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
+
+              {/* Discovery */}
+              {callPrepTopic === "Discovery" && (
+                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <Icon icon="solar:question-circle-linear" className="w-4 h-4 text-indigo-500" />
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Discovery questions</h3>
+                  </div>
+                  <div className="px-5 py-4">
+                    {playbook?.discoveryQuestions && playbook.discoveryQuestions.length > 0 ? (
+                      (() => {
+                        const grouped = playbook.discoveryQuestions.reduce<Record<string, typeof playbook.discoveryQuestions>>((acc, q) => {
+                          if (!acc[q.category]) acc[q.category] = [];
+                          acc[q.category].push(q);
+                          return acc;
+                        }, {});
+                        const entries = Object.entries(grouped);
+                        return entries.map(([category, questions], idx) => (
+                          <div key={category} className={idx < entries.length - 1 ? "mb-5" : ""}>
+                            <p className="text-[10px] font-semibold tracking-widest text-[--si-text-muted] uppercase mb-2">{category}</p>
+                            <ul className="flex flex-col gap-2">
+                              {questions.map((q, i) => (
+                                <li key={i} className="flex items-start gap-2.5">
+                                  <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[--si-text-muted] flex-shrink-0" />
+                                  <p className="text-sm text-[--si-text-secondary] leading-relaxed">{q.text}</p>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ));
+                      })()
+                    ) : (
+                      <p className="text-sm text-[--si-text-muted]">No discovery questions generated yet.</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Talking Points */}
+              {callPrepTopic === "Talking Points" && (
+                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <Icon icon="solar:chat-round-line-linear" className="w-4 h-4 text-emerald-500" />
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Talking points</h3>
+                  </div>
+                  <ul className="px-5 py-4 flex flex-col gap-3">
+                    {playbook?.talkingPoints && playbook.talkingPoints.length > 0 ? (
+                      playbook.talkingPoints.map((tp, i) => (
+                        <li key={i} className="flex items-start gap-2.5">
+                          <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[--si-text-muted] flex-shrink-0" />
+                          <p className="text-sm text-[--si-text-secondary] leading-relaxed">{tp.text}</p>
+                        </li>
+                      ))
+                    ) : (
+                      <p className="text-sm text-[--si-text-muted]">No talking points generated yet.</p>
+                    )}
+                  </ul>
+                </div>
+              )}
+
+              {/* Objection Handling */}
+              {callPrepTopic === "Objection Handling" && (
+                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <Icon icon="solar:shield-warning-linear" className="w-4 h-4 text-amber-500" />
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Objection handling</h3>
+                  </div>
+                  <div className="px-5 py-4 flex flex-col gap-4">
+                    {playbook?.objections && playbook.objections.length > 0 ? (
+                      playbook.objections.map((obj, i) => (
+                        <div key={i} className="flex flex-col gap-2">
+                          <span
+                            className="self-start px-3 py-1 rounded-full text-[11px] font-semibold border"
+                            style={{ borderColor: "#D97706", color: "#D97706", backgroundColor: "transparent" }}
+                          >
+                            {obj.tag}
+                          </span>
+                          <p className="text-sm text-[--si-text-secondary] leading-relaxed">{obj.text}</p>
+                          {obj.documentLabel && (
+                            <div className="flex items-center gap-1.5 text-xs text-[--si-text-muted]">
+                              <Icon icon="solar:document-linear" className="w-3.5 h-3.5" />
+                              <span>{obj.documentLabel}</span>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-sm text-[--si-text-muted]">No objections logged yet.</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
             </div>
           )}
 
