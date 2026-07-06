@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { MOCK_WATCHLIST_ACCOUNTS, MOCK_PLAYBOOKS, MOCK_ACCOUNT_DETAILS, TIMELINE_TODAY } from "@/lib/si/mockData";
 import { SIGNAL_TYPES } from "@/lib/si/constants";
-import type { Stakeholder, AccountMeeting, MutualActionItem, SignalType } from "@/lib/si/types";
+import { useUserProfileStore } from "@/lib/si/userProfileStore";
+import type { Stakeholder, AccountMeeting, MutualActionItem, SignalType, PlaybookData } from "@/lib/si/types";
 import { AddStakeholderModal, ROLE_STYLES } from "@/components/si/shared/AddStakeholderModal";
 import { TimelineItem } from "@/components/si/playbook/TimelineItem";
+import { ScheduleMeetingModal } from "@/components/si/playbook/ScheduleMeetingModal";
+import { AddMeetingNotesModal } from "@/components/si/playbook/AddMeetingNotesModal";
 
 // ── style maps ────────────────────────────────────────────────────────────────
 
@@ -166,15 +169,40 @@ const CALL_PREP_TOPICS = ["Discovery", "Talking Points", "Objection Handling"] a
 export default function SIAccountView() {
   const { accountId } = useParams<{ accountId: string }>();
   const navigate = useNavigate();
+  const connectedNotetaker = useUserProfileStore((s) => s.profile?.connectedNotetaker);
   const [imgError, setImgError] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("Actions");
   const [showAddModal, setShowAddModal] = useState(false);
   const [localStakeholders, setLocalStakeholders] = useState<Stakeholder[]>([]);
   const [callPrepTopic, setCallPrepTopic] = useState<"Discovery" | "Talking Points" | "Objection Handling">("Discovery");
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [showNotesModal, setShowNotesModal] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const account = MOCK_WATCHLIST_ACCOUNTS.find((a) => a.id === accountId);
-  const playbook = accountId ? MOCK_PLAYBOOKS[accountId] : undefined;
+  const rawPlaybook = accountId ? MOCK_PLAYBOOKS[accountId] : undefined;
   const details = accountId ? MOCK_ACCOUNT_DETAILS[accountId] : undefined;
+
+  const [timeline, setTimeline] = useState<PlaybookData["timeline"] | undefined>(rawPlaybook?.timeline);
+
+  useEffect(() => {
+    setTimeline(rawPlaybook?.timeline);
+  }, [accountId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const playbook = rawPlaybook ? { ...rawPlaybook, timeline: timeline ?? rawPlaybook.timeline } : undefined;
+
+  function handleGenerate() {
+    setIsGenerating(true);
+    setTimeout(() => setIsGenerating(false), 2000);
+  }
+
+  function handleSaveNotes(notes: string) {
+    setTimeline((prev) => [
+      ...(prev ?? rawPlaybook?.timeline ?? []),
+      { date: new Date().toISOString(), event: `Meeting notes added: "${notes.slice(0, 140)}${notes.length > 140 ? "…" : ""}"`, type: "meeting" as const },
+    ]);
+    setShowNotesModal(false);
+  }
 
   if (!account) {
     return (
@@ -196,6 +224,18 @@ export default function SIAccountView() {
           onAdd={(s) => setLocalStakeholders((prev) => [...prev, s])}
         />
       )}
+      <ScheduleMeetingModal
+        open={showScheduleModal}
+        onClose={() => setShowScheduleModal(false)}
+        onScheduled={() => setShowScheduleModal(false)}
+      />
+      <AddMeetingNotesModal
+        open={showNotesModal}
+        onClose={() => setShowNotesModal(false)}
+        onSave={handleSaveNotes}
+        connectedNotetaker={connectedNotetaker}
+        onConnectNotetaker={() => navigate("/si/settings?tab=integrations&category=notetaker")}
+      />
 
       {/* ── Left sidebar: identity + signals only ── */}
       <div
@@ -354,11 +394,38 @@ export default function SIAccountView() {
                 Open in Salesforce
               </button>
               <button
-                onClick={() => navigate(`/si/playbook/${account.id}`)}
-                className="inline-flex items-center gap-2 rounded-full bg-[--si-primary] text-white px-3.5 py-2 text-xs font-medium hover:bg-[--si-primary-hover] transition-colors"
+                onClick={() => setShowScheduleModal(true)}
+                className="inline-flex items-center gap-2 rounded-full border border-[--si-card-border] text-[--si-text-primary] px-3.5 py-2 text-xs font-medium hover:bg-[--si-card-bg] transition-colors"
               >
-                <Icon icon={playbook ? "solar:notebook-bookmark-linear" : "solar:bolt-linear"} className="w-3.5 h-3.5" />
-                {playbook ? "Open Playbook" : "Start Playbook"}
+                <Icon icon="solar:calendar-add-linear" className="w-3.5 h-3.5" />
+                Schedule meeting
+              </button>
+              <button
+                onClick={() => setShowNotesModal(true)}
+                className="inline-flex items-center gap-2 rounded-full border border-[--si-card-border] text-[--si-text-primary] px-3.5 py-2 text-xs font-medium hover:bg-[--si-card-bg] transition-colors"
+              >
+                <Icon icon="solar:notes-linear" className="w-3.5 h-3.5" />
+                Add notes
+              </button>
+              <button
+                onClick={handleGenerate}
+                disabled={isGenerating}
+                className="inline-flex items-center gap-2 rounded-full bg-[--si-primary] text-white px-3.5 py-2 text-xs font-medium hover:bg-[--si-primary-hover] transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {isGenerating ? (
+                  <>
+                    <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    Generating…
+                  </>
+                ) : (
+                  <>
+                    <Icon icon="solar:magic-stick-3-linear" className="w-3.5 h-3.5" />
+                    Regenerate
+                  </>
+                )}
               </button>
             </div>
           </div>
