@@ -348,7 +348,7 @@ export default function SIDashboard() {
           </div>
 
           <button
-            onClick={() => navigate(`/si/playbook/${heroAccount.id}`)}
+            onClick={() => navigate(`/si/accounts/${heroAccount.id}`)}
             style={{
               position: "relative",
               zIndex: 1,
@@ -485,7 +485,7 @@ export default function SIDashboard() {
                 {bestCallAccount.bestCallReason}
               </p>
               <button
-                onClick={() => navigate(`/si/playbook/${bestCallAccount.id}`)}
+                onClick={() => navigate(`/si/accounts/${bestCallAccount.id}`)}
                 style={{
                   marginTop: "auto",
                   width: "100%",
@@ -560,7 +560,7 @@ export default function SIDashboard() {
                       {acct.context}
                     </p>
                     <button
-                      onClick={() => navigate(`/si/playbook/${acct.id}`)}
+                      onClick={() => navigate(`/si/accounts/${acct.id}`)}
                       style={{
                         ...CTA_BUTTON[acct.ctaStyle],
                         ...displayFont,
@@ -737,7 +737,7 @@ export default function SIDashboard() {
                             View Account
                           </button>
                           <button
-                            onClick={() => navigate(`/si/playbook/${signal.accountId}`)}
+                            onClick={() => navigate(`/si/accounts/${signal.accountId}`)}
                             style={{
                               display: "flex", alignItems: "center", gap: 5,
                               ...displayFont, fontSize: 11, fontWeight: 700,

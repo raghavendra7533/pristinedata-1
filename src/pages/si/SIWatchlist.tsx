@@ -317,7 +317,7 @@ export default function SIWatchlist() {
                     account={account}
                     hasPlaybook={hasPlaybook}
                     onViewAccount={() => navigate(`/si/accounts/${account.id}`)}
-                    onViewPlaybook={() => navigate(`/si/playbook/${account.id}`)}
+                    onViewPlaybook={() => navigate(`/si/accounts/${account.id}`)}
                     onRemove={() => handleRemove(account.id)}
                   />
                 );

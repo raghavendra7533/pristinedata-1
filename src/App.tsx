@@ -9,7 +9,6 @@ import SIDashboard from "./pages/si/SIDashboard";
 import SIICPDiscovery from "./pages/si/SIICPDiscovery";
 import SIWatchlist from "./pages/si/SIWatchlist";
 import SISearch from "./pages/si/SISearch";
-import SIPlaybook from "./pages/si/SIPlaybook";
 import SIPlaybookList from "./pages/si/SIPlaybookList";
 import SIAccountView from "./pages/si/SIAccountView";
 import SISearchPeopleResults from "./pages/si/SISearchPeopleResults";
@@ -132,7 +131,6 @@ const App = () => (
             <Route path="/si/watchlist/:accountId" element={<SIAccountView />} />
             <Route path="/si/accounts/:accountId" element={<SIAccountView />} />
             <Route path="/si/playbook/person/:personId" element={<SIPersonPlaybook />} />
-            <Route path="/si/playbook/:accountId" element={<SIPlaybook />} />
             <Route path="/si/playbook" element={<SIPlaybookList />} />
             <Route path="/si/settings" element={<SISettings />} />
             <Route path="/si/mcp" element={<Navigate to="/si/settings?tab=mcp" replace />} />

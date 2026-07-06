@@ -368,7 +368,7 @@ export default function SISearchCompanyResults() {
           paginated.map((company, idx) => (
             <button
               key={company.id}
-              onClick={() => navigate(`/si/playbook/${company.id}`)}
+              onClick={() => navigate(`/si/accounts/${company.id}`)}
               className={`w-full text-left grid grid-cols-[2fr_1fr_1.2fr_1fr_1.2fr_100px_140px] items-center px-6 py-3.5 hover:bg-indigo-50/40 transition-colors group ${idx !== paginated.length - 1 ? "border-b border-gray-100" : ""}`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
