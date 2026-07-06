@@ -35,6 +35,12 @@ const PRIORITY_COLOR: Record<string, string> = {
   Low: "#94A3B8",
 };
 
+const STRATEGY_PRIORITY_STYLES: Record<"High" | "Med" | "Low", { bg: string; text: string }> = {
+  High: { bg: "#E0E7FF", text: "#3730A3" },
+  Med: { bg: "#FEF3C7", text: "#D97706" },
+  Low: { bg: "#F3F4F6", text: "#6B7280" },
+};
+
 // ── sub-components ────────────────────────────────────────────────────────────
 
 function MeetingCard({ meeting }: { meeting: AccountMeeting }) {
@@ -151,7 +157,7 @@ function MutualActionPlanCard({ items }: { items: MutualActionItem[] }) {
 
 // ── page ──────────────────────────────────────────────────────────────────────
 
-const tabs = ["Actions", "Deep Dive", "Intel"] as const;
+const tabs = ["Actions", "Deep Dive", "Intel", "Strategy", "Call Prep"] as const;
 type Tab = typeof tabs[number];
 
 export default function SIAccountView() {
@@ -661,6 +667,174 @@ export default function SIAccountView() {
                   )}
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* ── Strategy ── */}
+          {activeTab === "Strategy" && (
+            <div className="flex flex-col gap-5">
+
+              {/* Opportunity thesis */}
+              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <Icon icon="solar:lightbulb-linear" className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Opportunity thesis</h3>
+                </div>
+                <div className="px-5 py-4 flex flex-col gap-3">
+                  {playbook?.thesis ? (
+                    playbook.thesis.split("\n\n").map((paragraph, i) => (
+                      <p key={i} className="text-sm text-[--si-text-secondary] leading-relaxed">{paragraph}</p>
+                    ))
+                  ) : (
+                    <p className="text-sm text-[--si-text-muted]">No thesis generated yet.</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Deal objective */}
+              {playbook?.dealObjective && playbook.dealObjective.length > 0 && (
+                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <Icon icon="solar:target-linear" className="w-4 h-4 text-indigo-500" />
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Deal objective</h3>
+                  </div>
+                  <ul className="px-5 py-4 flex flex-col gap-3">
+                    {playbook.dealObjective.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0" />
+                        <p className="text-sm text-[--si-text-secondary] leading-relaxed">{item}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Top value hypotheses */}
+              {playbook?.fitHypotheses && (
+                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <div className="flex items-center gap-2">
+                      <Icon icon="solar:graph-up-linear" className="w-4 h-4 text-emerald-500" />
+                      <h3 className="text-sm font-semibold text-[--si-text-primary]">Top value hypotheses</h3>
+                    </div>
+                    {playbook.overallRisk && (
+                      <span className="flex items-center gap-1.5 text-xs text-[--si-text-muted]">
+                        Overall risk:
+                        <span
+                          className="font-semibold"
+                          style={{ color: playbook.overallRisk === "High" ? "#DC2626" : playbook.overallRisk === "Medium" ? "#D97706" : "#6B7280" }}
+                        >
+                          {playbook.overallRisk}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                  <ul className="px-5 py-4 flex flex-col gap-3">
+                    {playbook.fitHypotheses.map((h, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <span
+                          className="mt-0.5 inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-[4px] flex-shrink-0"
+                          style={{ backgroundColor: STRATEGY_PRIORITY_STYLES[h.priority].bg, color: STRATEGY_PRIORITY_STYLES[h.priority].text }}
+                        >
+                          {h.priority}
+                        </span>
+                        <span className="text-sm text-[--si-text-secondary] leading-snug">{h.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Deal risks & landmines */}
+              {playbook?.dealRisks && playbook.dealRisks.length > 0 && (
+                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <div className="flex items-center gap-2">
+                      <Icon icon="solar:danger-triangle-linear" className="w-4 h-4 text-rose-500" />
+                      <h3 className="text-sm font-semibold text-[--si-text-primary]">Deal risks &amp; landmines</h3>
+                    </div>
+                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[--si-card-border] text-[--si-text-muted]">
+                      {playbook.dealRisks.length} tracked
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                          {["CATEGORY", "RISK", "IMPACT", "PROBABILITY", "OWNER", "MITIGATION"].map((col) => (
+                            <th key={col} className="px-4 py-2.5 text-left font-semibold tracking-wide text-[--si-text-muted] whitespace-nowrap">
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {playbook.dealRisks.map((risk, i) => (
+                          <tr key={i} style={i < playbook.dealRisks!.length - 1 ? { borderBottom: "1px solid var(--si-card-border)" } : {}}>
+                            <td className="px-4 py-3.5 align-top">
+                              <span className="inline-block px-2.5 py-1 rounded-full text-[11px] font-medium bg-[--si-card-border] text-[--si-text-secondary]">
+                                {risk.category}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 align-top text-[--si-text-primary] leading-relaxed max-w-[220px]">{risk.risk}</td>
+                            <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                              <span
+                                className="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                                style={
+                                  risk.impact === "High"
+                                    ? { backgroundColor: "#FEE2E2", color: "#DC2626" }
+                                    : risk.impact === "Medium"
+                                    ? { backgroundColor: "#FEF3C7", color: "#D97706" }
+                                    : { backgroundColor: "#F3F4F6", color: "#6B7280" }
+                                }
+                              >
+                                {risk.impact}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                              <span
+                                className="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                                style={
+                                  risk.probability === "High"
+                                    ? { backgroundColor: "#FEE2E2", color: "#DC2626" }
+                                    : risk.probability === "Medium"
+                                    ? { backgroundColor: "#FEF3C7", color: "#D97706" }
+                                    : { backgroundColor: "#F3F4F6", color: "#6B7280" }
+                                }
+                              >
+                                {risk.probability}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 align-top text-[--si-text-secondary] whitespace-nowrap">{risk.owner}</td>
+                            <td className="px-4 py-3.5 align-top text-[--si-text-secondary] leading-relaxed max-w-[240px]">{risk.mitigation}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Fallback: show old landmines if no dealRisks */}
+              {playbook && !playbook.dealRisks && playbook.landmines.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-semibold text-[--si-text-secondary] uppercase tracking-wide mb-2">Landmines</h3>
+                  <ul className="flex flex-col gap-2">
+                    {playbook.landmines.map((l, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="inline-block mt-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded-[4px] flex-shrink-0" style={{ backgroundColor: "#F3F4F6", color: "#6B7280" }}>
+                          {l.category}
+                        </span>
+                        <span className="text-sm text-[--si-text-primary] leading-snug">{l.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {!playbook && (
+                <p className="text-sm text-[--si-text-muted]">No strategy generated yet.</p>
+              )}
             </div>
           )}
 
