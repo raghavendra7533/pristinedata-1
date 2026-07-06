@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { MOCK_WATCHLIST_ACCOUNTS, MOCK_PLAYBOOKS, MOCK_ACCOUNT_DETAILS } from "@/lib/si/mockData";
+import { MOCK_WATCHLIST_ACCOUNTS, MOCK_PLAYBOOKS, MOCK_ACCOUNT_DETAILS, TIMELINE_TODAY } from "@/lib/si/mockData";
 import { SIGNAL_TYPES } from "@/lib/si/constants";
 import type { Stakeholder, AccountMeeting, MutualActionItem, SignalType } from "@/lib/si/types";
 import { AddStakeholderModal, ROLE_STYLES } from "@/components/si/shared/AddStakeholderModal";
+import { TimelineItem } from "@/components/si/playbook/TimelineItem";
 
 // ── style maps ────────────────────────────────────────────────────────────────
 
@@ -385,72 +386,86 @@ export default function SIAccountView() {
 
           {/* ── Actions ── */}
           {activeTab === "Actions" && (
-            <div className="grid grid-cols-[1fr_300px] gap-5 items-start">
-              <div className="flex flex-col gap-5">
+            <div className="grid grid-cols-2 gap-5 items-start">
 
-                {/* Account Brief */}
-                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                  <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                    <div className="flex items-center gap-2">
-                      <Icon icon="solar:document-text-linear" className="w-4 h-4 text-indigo-500" />
-                      <h3 className="text-sm font-semibold text-[--si-text-primary]">Account Brief</h3>
-                    </div>
-                    {hasMeetings && details?.accountSummaryWithMeetings ? (
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">Summarized from timeline + notes</span>
-                    ) : (
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Business context only</span>
-                    )}
+              {/* Account Brief */}
+              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <div className="flex items-center gap-2">
+                    <Icon icon="solar:document-text-linear" className="w-4 h-4 text-indigo-500" />
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Account Brief</h3>
                   </div>
-                  <div className="px-5 py-4">
-                    {hasMeetings && details?.accountSummaryWithMeetings ? (
-                      details.accountSummaryWithMeetings.split("\n\n").map((p, i) => (
-                        <p key={i} className="text-[13px] text-[--si-text-secondary] leading-relaxed mb-3 last:mb-0">{p}</p>
-                      ))
-                    ) : details?.accountSummaryWithoutMeetings ? (
-                      details.accountSummaryWithoutMeetings.split("\n\n").map((p, i) => (
-                        <p key={i} className="text-[13px] text-[--si-text-secondary] leading-relaxed mb-3 last:mb-0">{p}</p>
-                      ))
-                    ) : (
-                      <p className="text-sm text-[--si-text-muted]">No summary available yet.</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Meeting timeline */}
-                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                  <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                    <div className="flex items-center gap-2">
-                      <Icon icon="solar:calendar-linear" className="w-4 h-4 text-indigo-500" />
-                      <h3 className="text-sm font-semibold text-[--si-text-primary]">Meeting timeline</h3>
-                    </div>
-                    {hasMeetings && (
-                      <span className="text-[11px] text-[--si-text-muted]">
-                        {details!.meetings.length} meetings captured · last 7 days
-                      </span>
-                    )}
-                  </div>
-                  {hasMeetings ? (
-                    <div className="px-5">
-                      {details!.meetings.map((m) => <MeetingCard key={m.id} meeting={m} />)}
-                    </div>
+                  {hasMeetings && details?.accountSummaryWithMeetings ? (
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">Summarized from timeline + notes</span>
                   ) : (
-                    <div className="px-5 py-10 flex flex-col items-center gap-2 text-center">
-                      <Icon icon="solar:calendar-add-linear" className="w-8 h-8 text-[--si-text-muted]" />
-                      <p className="text-sm text-[--si-text-muted]">No meetings logged yet.</p>
-                      <button className="text-xs text-[--si-primary] hover:underline mt-1">Log your first call</button>
-                    </div>
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Business context only</span>
                   )}
                 </div>
-
+                <div className="px-5 py-4">
+                  {hasMeetings && details?.accountSummaryWithMeetings ? (
+                    details.accountSummaryWithMeetings.split("\n\n").map((p, i) => (
+                      <p key={i} className="text-[13px] text-[--si-text-secondary] leading-relaxed mb-3 last:mb-0">{p}</p>
+                    ))
+                  ) : details?.accountSummaryWithoutMeetings ? (
+                    details.accountSummaryWithoutMeetings.split("\n\n").map((p, i) => (
+                      <p key={i} className="text-[13px] text-[--si-text-secondary] leading-relaxed mb-3 last:mb-0">{p}</p>
+                    ))
+                  ) : (
+                    <p className="text-sm text-[--si-text-muted]">No summary available yet.</p>
+                  )}
+                </div>
               </div>
 
-              {/* Right col: deal + MAP only */}
-              <div className="flex flex-col gap-4">
-                {details?.dealSnapshot && <DealSnapshotCard snapshot={details.dealSnapshot} />}
-                {details?.mutualActionPlan && details.mutualActionPlan.length > 0 && (
-                  <MutualActionPlanCard items={details.mutualActionPlan} />
-                )}
+              {/* Deal Snapshot */}
+              {details?.dealSnapshot ? (
+                <DealSnapshotCard snapshot={details.dealSnapshot} />
+              ) : (
+                <div className="rounded-[14px] overflow-hidden flex items-center justify-center py-10" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <p className="text-sm text-[--si-text-muted]">No deal snapshot available yet.</p>
+                </div>
+              )}
+
+              {/* Action Plan */}
+              {details?.mutualActionPlan && details.mutualActionPlan.length > 0 ? (
+                <MutualActionPlanCard items={details.mutualActionPlan} />
+              ) : (
+                <div className="rounded-[14px] overflow-hidden flex items-center justify-center py-10" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <p className="text-sm text-[--si-text-muted]">No action plan available yet.</p>
+                </div>
+              )}
+
+              {/* Timeline */}
+              <div className="rounded-[14px] overflow-hidden flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <Icon icon="solar:clock-circle-linear" className="w-4 h-4 text-indigo-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Timeline</h3>
+                </div>
+                <div className="px-5 py-4 flex-1">
+                  {playbook?.timeline && playbook.timeline.length > 0 ? (
+                    (() => {
+                      const sorted = [...playbook.timeline].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+                      const todayMs = new Date(TIMELINE_TODAY).getTime();
+                      const dividerIndex = sorted.findIndex((item) => new Date(item.date).getTime() > todayMs);
+                      const insertAt = dividerIndex === -1 ? sorted.length : dividerIndex;
+                      return sorted.map((item, i) => (
+                        <div key={i}>
+                          {i === insertAt && insertAt > 0 && insertAt < sorted.length && (
+                            <div className="flex items-center gap-2 my-2">
+                              <div className="flex-1 h-px" style={{ backgroundColor: "var(--si-card-border)" }} />
+                              <span className="text-[10px] font-semibold uppercase tracking-widest text-[--si-text-muted]">Today</span>
+                              <div className="flex-1 h-px" style={{ backgroundColor: "var(--si-card-border)" }} />
+                            </div>
+                          )}
+                          <TimelineItem item={item} isLast={i === sorted.length - 1} />
+                        </div>
+                      ));
+                    })()
+                  ) : (
+                    <p className="text-sm text-[--si-text-muted]">No timeline events yet.</p>
+                  )}
+                </div>
               </div>
+
             </div>
           )}
 
