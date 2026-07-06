@@ -1,11 +1,15 @@
 import type { SignalEvent, WatchlistAccount, ICPAccount, PlaybookData, PlaybookListItem, AccountDetails } from "./types";
 
-// Helper: ISO date N days ago
+// Helper: ISO date N days ago (negative n = N days in the future)
 function daysAgo(n: number): string {
   const d = new Date("2026-05-17T00:00:00.000Z");
   d.setDate(d.getDate() - n);
   return d.toISOString();
 }
+
+// Reference "today" for mock data — matches daysAgo(0). Used to split
+// timeline entries into past ("happened") vs. upcoming ("planned").
+export const TIMELINE_TODAY = daysAgo(0);
 
 // ---------------------------------------------------------------------------
 // MOCK_SIGNALS
@@ -584,6 +588,8 @@ export const MOCK_PLAYBOOKS: Record<string, PlaybookData> = {
       { date: daysAgo(3), event: "Discovery call with Sarah Kim and Jordan Patel (RevOps)", type: "meeting" },
       { date: daysAgo(1), event: "Technical deep dive with Angela Wu (Security) and SE team", type: "meeting" },
       { date: daysAgo(0), event: "Playbook v4 generated post technical deep dive", type: "system" },
+      { date: daysAgo(-3), event: "Champion-led intro call with David Chen (CRO) scheduled", type: "meeting" },
+      { date: daysAgo(-9), event: "Procurement intake target date", type: "system" },
     ],
     stakeholders: [
       { id: "sh-sl-001", name: "Sarah Kim", title: "Director, Sales Engineering", role: "Champion", sentiment: "positive", lastActiveDaysAgo: 3 },
@@ -668,6 +674,8 @@ export const MOCK_PLAYBOOKS: Record<string, PlaybookData> = {
       { date: daysAgo(3), event: "Leadership change signal detected: new VP of SE hired", type: "system" },
       { date: daysAgo(1), event: "New funding signal: $50M Series D confirmed", type: "system" },
       { date: daysAgo(1), event: "Playbook generated", type: "system" },
+      { date: daysAgo(-2), event: "Personalized intro email to Marcus Chen scheduled to send", type: "email" },
+      { date: daysAgo(-5), event: "Discovery call request follow-up target date", type: "system" },
     ],
     stakeholders: [
       { id: "sh-001", name: "Marcus Chen", title: "VP of Sales Engineering", role: "Champion", sentiment: "unknown", lastActiveDaysAgo: 3 },
@@ -752,6 +760,8 @@ export const MOCK_PLAYBOOKS: Record<string, PlaybookData> = {
       { date: daysAgo(4), event: "Leadership change signal: new CRO hired from Salesforce", type: "system" },
       { date: daysAgo(4), event: "Discovery email sent to Head of RevOps", type: "email" },
       { date: daysAgo(2), event: "Playbook generated", type: "system" },
+      { date: daysAgo(-3), event: "Exec-level outreach email to James Whitfield (CRO) scheduled to send", type: "email" },
+      { date: daysAgo(-5), event: "Internal pre-call strategy session with AE and SE target date", type: "system" },
     ],
     stakeholders: [
       { id: "sh-005", name: "James Whitfield", title: "Chief Revenue Officer", role: "Economic Buyer", sentiment: "unknown", lastActiveDaysAgo: 4 },
@@ -829,6 +839,8 @@ export const MOCK_PLAYBOOKS: Record<string, PlaybookData> = {
       { date: daysAgo(22), event: "Initial discovery email sent to VP of Data", type: "email" },
       { date: daysAgo(18), event: "Discovery call held — no decision maker present", type: "meeting" },
       { date: daysAgo(0), event: "Playbook regenerated post-funding news", type: "system" },
+      { date: daysAgo(-3), event: "Warm intro to Rachel Kim (CFO) targeted via champion", type: "system" },
+      { date: daysAgo(-5), event: "Build-vs-buy ROI model delivery target date", type: "system" },
     ],
     stakeholders: [
       { id: "sh-009", name: "Kevin Torres", title: "VP of Data Engineering", role: "Champion", sentiment: "positive", lastActiveDaysAgo: 5 },
