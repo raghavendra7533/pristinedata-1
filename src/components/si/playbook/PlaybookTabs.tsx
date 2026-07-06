@@ -382,42 +382,57 @@ export function PlaybookTabs({ playbook, onToggleAction, hasMeetingNotes = false
 
       {/* Call Prep */}
       {activeTab === "Call Prep" && (
-        <div className="flex gap-8 items-start">
+        <div className="flex gap-6 items-start">
 
           {/* Left: Discovery questions */}
-          <div className="flex-1 min-w-0">
-            <h2 className="text-sm font-semibold text-[--si-text-primary] mb-4">Discovery questions</h2>
-            {(() => {
-              const grouped = playbook.discoveryQuestions.reduce<Record<string, typeof playbook.discoveryQuestions>>((acc, q) => {
-                if (!acc[q.category]) acc[q.category] = [];
-                acc[q.category].push(q);
-                return acc;
-              }, {});
-              return Object.entries(grouped).map(([category, questions]) => (
-                <div key={category} className="mb-5">
-                  <p className="text-[10px] font-semibold tracking-widest text-[--si-text-muted] uppercase mb-2">
-                    {category}
-                  </p>
-                  <ul className="flex flex-col gap-2">
-                    {questions.map((q, i) => (
-                      <li key={i} className="flex items-start gap-2.5">
-                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[--si-text-muted] flex-shrink-0" />
-                        <p className="text-sm text-[--si-text-secondary] leading-relaxed">{q.text}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ));
-            })()}
+          <div
+            className="flex-1 min-w-0 rounded-[14px] overflow-hidden"
+            style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}
+          >
+            <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+              <Icon icon="solar:question-circle-linear" className="w-4 h-4 text-indigo-500" />
+              <h3 className="text-sm font-semibold text-[--si-text-primary]">Discovery questions</h3>
+            </div>
+            <div className="px-5 py-4">
+              {(() => {
+                const grouped = playbook.discoveryQuestions.reduce<Record<string, typeof playbook.discoveryQuestions>>((acc, q) => {
+                  if (!acc[q.category]) acc[q.category] = [];
+                  acc[q.category].push(q);
+                  return acc;
+                }, {});
+                const entries = Object.entries(grouped);
+                return entries.map(([category, questions], idx) => (
+                  <div key={category} className={idx < entries.length - 1 ? "mb-5" : ""}>
+                    <p className="text-[10px] font-semibold tracking-widest text-[--si-text-muted] uppercase mb-2">
+                      {category}
+                    </p>
+                    <ul className="flex flex-col gap-2">
+                      {questions.map((q, i) => (
+                        <li key={i} className="flex items-start gap-2.5">
+                          <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[--si-text-muted] flex-shrink-0" />
+                          <p className="text-sm text-[--si-text-secondary] leading-relaxed">{q.text}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ));
+              })()}
+            </div>
           </div>
 
           {/* Right: Talking points + Objection handling */}
-          <div className="w-[360px] flex-shrink-0 flex flex-col gap-6">
+          <div className="flex-1 min-w-0 flex flex-col gap-6">
 
             {/* Talking points */}
-            <div>
-              <h2 className="text-sm font-semibold text-[--si-text-primary] mb-4">Talking points</h2>
-              <ul className="flex flex-col gap-3">
+            <div
+              className="rounded-[14px] overflow-hidden"
+              style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}
+            >
+              <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                <Icon icon="solar:chat-round-line-linear" className="w-4 h-4 text-emerald-500" />
+                <h3 className="text-sm font-semibold text-[--si-text-primary]">Talking points</h3>
+              </div>
+              <ul className="px-5 py-4 flex flex-col gap-3">
                 {playbook.talkingPoints.map((tp, i) => (
                   <li key={i} className="flex items-start gap-2.5">
                     <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[--si-text-muted] flex-shrink-0" />
@@ -429,9 +444,15 @@ export function PlaybookTabs({ playbook, onToggleAction, hasMeetingNotes = false
 
             {/* Objection handling */}
             {playbook.objections && playbook.objections.length > 0 && (
-              <div>
-                <h2 className="text-sm font-semibold text-[--si-text-primary] mb-4">Objection handling</h2>
-                <div className="flex flex-col gap-4">
+              <div
+                className="rounded-[14px] overflow-hidden"
+                style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}
+              >
+                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <Icon icon="solar:shield-warning-linear" className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Objection handling</h3>
+                </div>
+                <div className="px-5 py-4 flex flex-col gap-4">
                   {playbook.objections.map((obj, i) => (
                     <div key={i} className="flex flex-col gap-2">
                       <span

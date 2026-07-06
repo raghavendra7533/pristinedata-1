@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { MOCK_WATCHLIST_ACCOUNTS, MOCK_PLAYBOOKS, MOCK_ACCOUNT_DETAILS } from "@/lib/si/mockData";
-import { AccountIntelligenceSection } from "@/components/si/account/AccountIntelligenceSection";
 import { SIGNAL_TYPES } from "@/lib/si/constants";
 import type { Stakeholder, AccountMeeting, MutualActionItem, SignalType } from "@/lib/si/types";
 import { AddStakeholderModal, ROLE_STYLES } from "@/components/si/shared/AddStakeholderModal";
@@ -28,6 +27,12 @@ const ACTION_STATUS = {
   done:   { textClass: "line-through text-[--si-text-muted]", label: "Done",   labelClass: "text-[--si-text-muted]" },
   due:    { textClass: "text-[--si-text-primary]",            label: "Due",    labelClass: "text-amber-600 font-medium" },
   target: { textClass: "text-[--si-text-primary]",            label: "Target", labelClass: "text-[--si-text-muted]" },
+};
+
+const PRIORITY_COLOR: Record<string, string> = {
+  High: "#10B981",
+  Med: "#F59E0B",
+  Low: "#94A3B8",
 };
 
 // ── sub-components ────────────────────────────────────────────────────────────
@@ -146,14 +151,14 @@ function MutualActionPlanCard({ items }: { items: MutualActionItem[] }) {
 
 // ── page ──────────────────────────────────────────────────────────────────────
 
-const tabs = ["Account Overview", "ICP", "Social", "Deep Dive", "Intel"] as const;
+const tabs = ["Actions", "Deep Dive", "Intel"] as const;
 type Tab = typeof tabs[number];
 
 export default function SIAccountView() {
   const { accountId } = useParams<{ accountId: string }>();
   const navigate = useNavigate();
   const [imgError, setImgError] = useState(false);
-  const [activeTab, setActiveTab] = useState<Tab>("Account Overview");
+  const [activeTab, setActiveTab] = useState<Tab>("Actions");
   const [showAddModal, setShowAddModal] = useState(false);
   const [localStakeholders, setLocalStakeholders] = useState<Stakeholder[]>([]);
 
@@ -308,7 +313,7 @@ export default function SIAccountView() {
           <div className="flex items-start justify-between gap-4 mb-4">
             <div>
               <h1 className="text-xl font-semibold text-[--si-text-primary]">
-                {account.accountName} · Account Overview
+                {account.accountName} · {activeTab}
               </h1>
               {(details?.dealStage || details?.dealValue || details?.champion) && (
                 <div className="flex items-center flex-wrap gap-x-4 gap-y-1 mt-1.5">
@@ -369,49 +374,10 @@ export default function SIAccountView() {
         {/* ── Tab content ── */}
         <div className="p-6 flex flex-col gap-5">
 
-          {/* ── Account Overview ── */}
-          {activeTab === "Account Overview" && (
+          {/* ── Actions ── */}
+          {activeTab === "Actions" && (
             <div className="grid grid-cols-[1fr_300px] gap-5 items-start">
               <div className="flex flex-col gap-5">
-
-                {/* Company Overview */}
-                {details?.companyOverview && (
-                  <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                    <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                      <Icon icon="solar:buildings-2-linear" className="w-4 h-4 text-indigo-500" />
-                      <h3 className="text-sm font-semibold text-[--si-text-primary]">Company Overview</h3>
-                    </div>
-                    <div className="px-5 py-4">
-                      <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{details.companyOverview}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Meeting timeline */}
-                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                  <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                    <div className="flex items-center gap-2">
-                      <Icon icon="solar:calendar-linear" className="w-4 h-4 text-indigo-500" />
-                      <h3 className="text-sm font-semibold text-[--si-text-primary]">Meeting timeline</h3>
-                    </div>
-                    {hasMeetings && (
-                      <span className="text-[11px] text-[--si-text-muted]">
-                        {details!.meetings.length} meetings captured · last 7 days
-                      </span>
-                    )}
-                  </div>
-                  {hasMeetings ? (
-                    <div className="px-5">
-                      {details!.meetings.map((m) => <MeetingCard key={m.id} meeting={m} />)}
-                    </div>
-                  ) : (
-                    <div className="px-5 py-10 flex flex-col items-center gap-2 text-center">
-                      <Icon icon="solar:calendar-add-linear" className="w-8 h-8 text-[--si-text-muted]" />
-                      <p className="text-sm text-[--si-text-muted]">No meetings logged yet.</p>
-                      <button className="text-xs text-[--si-primary] hover:underline mt-1">Log your first call</button>
-                    </div>
-                  )}
-                </div>
 
                 {/* Account Brief */}
                 <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
@@ -440,6 +406,33 @@ export default function SIAccountView() {
                     )}
                   </div>
                 </div>
+
+                {/* Meeting timeline */}
+                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <div className="flex items-center gap-2">
+                      <Icon icon="solar:calendar-linear" className="w-4 h-4 text-indigo-500" />
+                      <h3 className="text-sm font-semibold text-[--si-text-primary]">Meeting timeline</h3>
+                    </div>
+                    {hasMeetings && (
+                      <span className="text-[11px] text-[--si-text-muted]">
+                        {details!.meetings.length} meetings captured · last 7 days
+                      </span>
+                    )}
+                  </div>
+                  {hasMeetings ? (
+                    <div className="px-5">
+                      {details!.meetings.map((m) => <MeetingCard key={m.id} meeting={m} />)}
+                    </div>
+                  ) : (
+                    <div className="px-5 py-10 flex flex-col items-center gap-2 text-center">
+                      <Icon icon="solar:calendar-add-linear" className="w-8 h-8 text-[--si-text-muted]" />
+                      <p className="text-sm text-[--si-text-muted]">No meetings logged yet.</p>
+                      <button className="text-xs text-[--si-primary] hover:underline mt-1">Log your first call</button>
+                    </div>
+                  )}
+                </div>
+
               </div>
 
               {/* Right col: deal + MAP only */}
@@ -452,231 +445,122 @@ export default function SIAccountView() {
             </div>
           )}
 
-          {/* ── ICP ── */}
-          {activeTab === "ICP" && (
-            <div className="flex flex-col gap-4">
-              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                  <Icon icon="solar:target-linear" className="w-4 h-4 text-indigo-500" />
-                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Who they sell to</h3>
-                  <span className="ml-auto text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Their ICP segments</span>
-                </div>
-                {details?.icpPersonas && details.icpPersonas.length > 0 ? (
-                  <div className="px-5 py-4 flex flex-col gap-3">
-                    {details.icpPersonas.map((persona, i) => (
-                      <div key={i} className="flex items-start gap-3.5 rounded-xl px-4 py-3.5"
-                        style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-bg)" }}>
-                        <div className="w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center text-[11px] font-bold text-white bg-indigo-500 mt-0.5">
-                          {i + 1}
-                        </div>
-                        <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{persona}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="px-5 py-10 text-center">
-                    <p className="text-sm text-[--si-text-muted]">ICP segments not yet generated.</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* ── Social ── */}
-          {activeTab === "Social" && (
-            <div className="flex flex-col gap-5">
-
-              {/* Messaging Themes */}
-              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                  <Icon icon="solar:chat-round-dots-linear" className="w-4 h-4 text-indigo-500" />
-                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Messaging Themes</h3>
-                </div>
-                {details?.messagingThemes && details.messagingThemes.length > 0 ? (
-                  <div className="divide-y divide-[--si-card-border]">
-                    {details.messagingThemes.map((theme, i) => (
-                      <div key={i} className="flex items-start gap-3.5 px-5 py-4">
-                        <div className="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] font-bold bg-indigo-50 text-indigo-600 mt-0.5">
-                          {i + 1}
-                        </div>
-                        <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{theme}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="px-5 py-8 text-center">
-                    <p className="text-sm text-[--si-text-muted]">No messaging themes available.</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Priority Topics + Engagement Hooks side by side */}
-              <div className="grid grid-cols-2 gap-5">
-
-                {/* Priority Topics */}
-                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                    <Icon icon="solar:bookmark-linear" className="w-4 h-4 text-violet-500" />
-                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Priority Topics</h3>
-                  </div>
-                  {details?.priorityTopics && details.priorityTopics.length > 0 ? (
-                    <div className="px-5 py-4 flex flex-col gap-3">
-                      {details.priorityTopics.map((topic, i) => (
-                        <div key={i} className="flex items-start gap-2.5">
-                          <Icon icon="solar:tag-linear" className="w-3.5 h-3.5 text-violet-400 flex-shrink-0 mt-0.5" />
-                          <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{topic}</p>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="px-5 py-8 text-center">
-                      <p className="text-sm text-[--si-text-muted]">No priority topics available.</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Engagement Hooks */}
-                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                    <Icon icon="solar:bolt-linear" className="w-4 h-4 text-amber-500" />
-                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Engagement Hooks</h3>
-                  </div>
-                  {details?.engagementHooks && details.engagementHooks.length > 0 ? (
-                    <div className="px-5 py-4 flex flex-col gap-3">
-                      {details.engagementHooks.map((hook, i) => (
-                        <div key={i} className="flex items-start gap-2.5">
-                          <Icon icon="solar:arrow-right-linear" className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
-                          <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{hook}</p>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="px-5 py-8 text-center">
-                      <p className="text-sm text-[--si-text-muted]">No engagement hooks available.</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Data Quality Note */}
-              {details?.dataQualityNote && (
-                <div className="flex items-start gap-3 rounded-[14px] px-5 py-4"
-                  style={{ border: "1px solid #FDE68A", backgroundColor: "#FFFBEB" }}>
-                  <Icon icon="solar:info-circle-linear" className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[11px] font-semibold text-amber-700 uppercase tracking-widest mb-1">Data Quality Note</p>
-                    <p className="text-[13px] text-amber-800 leading-relaxed">{details.dataQualityNote}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
           {/* ── Deep Dive ── */}
           {activeTab === "Deep Dive" && (
             <div className="flex flex-col gap-5">
 
-              {/* Company Overview */}
-              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                <div className="px-5 py-3.5" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Company Overview</h3>
-                </div>
-                <div className="px-5 py-4">
-                  {details?.companyOverview ? (
-                    <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{details.companyOverview}</p>
-                  ) : (
-                    <p className="text-sm text-[--si-text-muted]">Company overview not yet generated.</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Product & ICP */}
-              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                <div className="px-5 py-3.5" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Product & ICP</h3>
-                </div>
-                <div className="px-5 py-4 flex flex-col gap-4">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[--si-text-muted] mb-1.5">Product</p>
-                    <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">
-                      {details?.productOffering ?? "Not available"}
-                    </p>
-                  </div>
-                  <div style={{ borderTop: "1px solid var(--si-card-border)", paddingTop: "1rem" }}>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[--si-text-muted] mb-1.5">Their ICP</p>
-                    <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">
-                      {details?.icpSummary ?? "Not available"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Strategic Objectives */}
-              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                <div className="px-5 py-3.5" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Strategic Objectives & Challenges</h3>
-                </div>
-                <div className="px-5 py-4">
-                  {details?.strategicObjectives && details.strategicObjectives.length > 0 ? (
-                    <ul className="flex flex-col gap-2.5">
-                      {details.strategicObjectives.map((obj, i) => (
-                        <li key={i} className="flex items-start gap-2.5">
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[--si-primary] flex-shrink-0" />
-                          <span className="text-[13px] text-[--si-text-secondary] leading-relaxed">{obj}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-[--si-text-muted]">Strategic objectives not yet generated.</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Competitive Landscape */}
+              {/* Company Profile */}
               <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
                 <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                  <Icon icon="solar:chart-2-linear" className="w-4 h-4 text-indigo-500" />
-                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Competitive Landscape</h3>
+                  <Icon icon="solar:buildings-2-linear" className="w-4 h-4 text-indigo-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Company Profile</h3>
+                </div>
+                <div className="px-5 py-4 flex flex-col gap-4">
+                  <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">
+                    {details?.companyOverview ?? "Company overview not yet generated."}
+                  </p>
+                  {details?.productOffering && (
+                    <div style={{ borderTop: "1px solid var(--si-card-border)", paddingTop: "1rem" }}>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-[--si-text-muted] mb-1.5">Product</p>
+                      <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{details.productOffering}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Competitive Landscape + ICP side by side */}
+              <div className="grid grid-cols-2 gap-5 items-stretch">
+
+                {/* Competitive Landscape */}
+                <div className="rounded-[14px] overflow-hidden flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <Icon icon="solar:chart-2-linear" className="w-4 h-4 text-indigo-500" />
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Competitive Landscape</h3>
+                  </div>
+                  {details?.competitors && details.competitors.length > 0 ? (
+                    <div className="p-4 grid grid-cols-2 gap-2.5 flex-1">
+                      {details.competitors.map((c, i) => (
+                        <div key={i} className="flex items-start gap-2.5 rounded-xl px-3 py-3"
+                          style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-bg)" }}>
+                          {c.domain ? (
+                            <img
+                              src={`https://www.google.com/s2/favicons?sz=32&domain=${c.domain}`}
+                              alt={c.name}
+                              className="w-6 h-6 rounded-md object-contain flex-shrink-0 bg-white p-0.5 border border-[--si-card-border] mt-0.5"
+                            />
+                          ) : (
+                            <div className="w-6 h-6 rounded-md flex-shrink-0 flex items-center justify-center text-[10px] font-bold text-white bg-gray-400 mt-0.5">
+                              {c.name.slice(0, 1).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-[12px] font-semibold text-[--si-text-primary] truncate">{c.name}</p>
+                            <p className="text-[11px] text-[--si-text-muted] leading-snug mt-0.5">{c.description}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="px-5 py-10 text-center flex-1 flex items-center justify-center">
+                      <p className="text-sm text-[--si-text-muted]">Competitive research not yet generated.</p>
+                    </div>
+                  )}
                 </div>
 
-                {details?.competitorOverview || details?.competitors || details?.marketPosition ? (
-                  <div className="flex flex-col">
-                    {/* Overview */}
-                    {details.competitorOverview && (
-                      <div className="px-5 py-4" style={{ borderBottom: details.competitors?.length ? "1px solid var(--si-card-border)" : undefined }}>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[--si-text-muted] mb-1.5">Overview</p>
-                        <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{details.competitorOverview}</p>
-                      </div>
-                    )}
-
-                    {/* Competitors */}
-                    {details.competitors && details.competitors.length > 0 && (
-                      <div className="px-5 py-4" style={{ borderBottom: details.marketPosition ? "1px solid var(--si-card-border)" : undefined }}>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[--si-text-muted] mb-3">Competitors</p>
-                        <div className="flex flex-col gap-3">
-                          {details.competitors.map((c, i) => (
-                            <div key={i} className="flex items-start gap-3">
-                              <span className="flex-shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-[6px] bg-gray-100 text-gray-700 border border-gray-200 mt-0.5 whitespace-nowrap">
-                                {c.name}
-                              </span>
-                              <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{c.description}</p>
-                            </div>
-                          ))}
+                {/* ICP */}
+                <div className="rounded-[14px] overflow-hidden flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <Icon icon="solar:target-linear" className="w-4 h-4 text-indigo-500" />
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">ICP</h3>
+                    <span className="ml-auto text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Who they sell to</span>
+                  </div>
+                  <div className="p-4 grid grid-cols-2 gap-2.5 flex-1">
+                    {(() => {
+                      const fg = details?.icpFirmographics;
+                      const tiles: Array<{ icon: string; label: string; value: string }> = fg
+                        ? [
+                            { icon: "solar:dollar-minimalistic-linear", label: "Revenue", value: fg.revenue },
+                            { icon: "solar:users-group-rounded-linear", label: "Employees", value: fg.employees },
+                            { icon: "solar:widget-5-linear", label: "Industry", value: fg.industries.join(", ") },
+                            { icon: "solar:map-point-linear", label: "Geography", value: fg.geographies.join(", ") },
+                            ...(fg.jobTitles?.length ? [{ icon: "solar:user-id-linear", label: "Job Titles", value: fg.jobTitles.join(", ") }] : []),
+                            ...(fg.seniorityLevels?.length ? [{ icon: "solar:medal-star-linear", label: "Seniority", value: fg.seniorityLevels.join(", ") }] : []),
+                          ]
+                        : [
+                            { icon: "solar:dollar-minimalistic-linear", label: "Revenue", value: account.revenue },
+                            { icon: "solar:users-group-rounded-linear", label: "Employees", value: account.employees },
+                            { icon: "solar:widget-5-linear", label: "Industry", value: account.industry },
+                            { icon: "solar:map-point-linear", label: "Location", value: account.location },
+                          ];
+                      return tiles.map((f) => (
+                        <div key={f.label} className="flex items-center gap-2.5 rounded-xl px-3 py-3"
+                          style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-bg)" }}>
+                          <Icon icon={f.icon} className="w-4 h-4 text-indigo-400 flex-shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-[9px] font-bold uppercase tracking-widest text-[--si-text-muted]">{f.label}</p>
+                            <p className="text-[12px] font-semibold text-[--si-text-primary] truncate">{f.value}</p>
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      ));
+                    })()}
+                  </div>
+                </div>
+              </div>
 
-                    {/* Market Position */}
-                    {details.marketPosition && (
-                      <div className="px-5 py-4">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-[--si-text-muted] mb-1.5">Market Position</p>
-                        <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{details.marketPosition}</p>
-                      </div>
-                    )}
+              {/* Social Voice */}
+              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <Icon icon="solar:chat-round-dots-linear" className="w-4 h-4 text-indigo-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Social Voice</h3>
+                </div>
+
+                {details?.socialVoiceSummary ? (
+                  <div className="px-5 py-4">
+                    <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{details.socialVoiceSummary}</p>
                   </div>
                 ) : (
-                  <div className="px-5 py-10 text-center">
-                    <p className="text-sm text-[--si-text-muted]">Competitive research not yet generated.</p>
+                  <div className="px-5 py-8 text-center">
+                    <p className="text-sm text-[--si-text-muted]">No social voice summary available yet.</p>
                   </div>
                 )}
               </div>
@@ -684,7 +568,101 @@ export default function SIAccountView() {
           )}
 
           {/* ── Intel ── */}
-          {activeTab === "Intel" && <AccountIntelligenceSection playbook={playbook} />}
+          {activeTab === "Intel" && (
+            <div className="flex flex-col gap-5">
+
+              {/* Why This Account */}
+              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <Icon icon="solar:lightbulb-linear" className="w-4 h-4 text-indigo-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Why This Account</h3>
+                </div>
+                <div className="px-5 py-4">
+                  {playbook?.thesis ? (
+                    <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{playbook.thesis}</p>
+                  ) : (
+                    <p className="text-sm text-[--si-text-muted]">No thesis generated yet.</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Fit Signals + SO/Challenges side by side */}
+              <div className="grid grid-cols-2 gap-5 items-stretch">
+
+                {/* Fit Signals */}
+                <div className="rounded-[14px] overflow-hidden flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <Icon icon="solar:target-linear" className="w-4 h-4 text-indigo-500" />
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Fit Signals</h3>
+                  </div>
+                  <div className="px-5 py-4 flex-1">
+                    {playbook?.fitHypotheses && playbook.fitHypotheses.length > 0 ? (
+                      <div className="flex flex-col gap-3">
+                        {playbook.fitHypotheses.map((h, i) => (
+                          <div key={i} className="flex items-start gap-2.5">
+                            <span
+                              className="mt-0.5 shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded"
+                              style={{ backgroundColor: PRIORITY_COLOR[h.priority] + "18", color: PRIORITY_COLOR[h.priority] }}
+                            >
+                              {h.priority}
+                            </span>
+                            <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{h.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-[--si-text-muted]">No fit signals identified yet.</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* SO/Challenges */}
+                <div className="rounded-[14px] overflow-hidden flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                  <div className="px-5 py-3.5" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                    <h3 className="text-sm font-semibold text-[--si-text-primary]">SO/Challenges</h3>
+                  </div>
+                  <div className="px-5 py-4 flex-1">
+                    {details?.strategicObjectives && details.strategicObjectives.length > 0 ? (
+                      <ul className="flex flex-col gap-2.5">
+                        {details.strategicObjectives.map((obj, i) => (
+                          <li key={i} className="flex items-start gap-2.5">
+                            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[--si-primary] flex-shrink-0" />
+                            <span className="text-[13px] text-[--si-text-secondary] leading-relaxed">{obj}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-sm text-[--si-text-muted]">Strategic objectives not yet generated.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Competitor Activity */}
+              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <Icon icon="solar:shield-warning-linear" className="w-4 h-4 text-indigo-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Competitor Activity</h3>
+                </div>
+                <div className="px-5 py-4">
+                  {playbook?.competitorActivity && playbook.competitorActivity.length > 0 ? (
+                    <div className="flex flex-col gap-3">
+                      {playbook.competitorActivity.map((item, i) => (
+                        <div key={i} className="flex items-start gap-2.5">
+                          <span className="mt-0.5 shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600">
+                            {item.tag}
+                          </span>
+                          <p className="text-[13px] text-[--si-text-secondary] leading-relaxed">{item.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-[--si-text-muted]">No competitor activity signals yet.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
         </div>
       </div>

@@ -179,16 +179,17 @@ export interface AccountDetails {
   mutualActionPlan?: MutualActionItem[];
   companyOverview?: string;
   productOffering?: string;
-  icpSummary?: string;
   strategicObjectives?: string[];
-  icpPersonas?: string[];
-  messagingThemes?: string[];
-  priorityTopics?: string[];
-  engagementHooks?: string[];
-  dataQualityNote?: string;
-  competitorOverview?: string;
-  competitors?: Array<{ name: string; description: string }>;
-  marketPosition?: string;
+  icpFirmographics?: {
+    revenue: string;
+    employees: string;
+    industries: string[];
+    geographies: string[];
+    jobTitles?: string[];
+    seniorityLevels?: string[];
+  };
+  socialVoiceSummary?: string;
+  competitors?: Array<{ name: string; domain?: string; description: string }>;
 }
 
 export interface PlaybookListItem {
