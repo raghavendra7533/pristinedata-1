@@ -649,6 +649,23 @@ export const MOCK_PLAYBOOKS: Record<string, PlaybookData> = {
       { text: "Lattice's current growth rate of 40%+ YoY means their ops complexity is outpacing their current toolset." },
       { text: "Companies at Series D typically hit an inflection point where point solutions create more friction than value." },
     ],
+    objections: [
+      {
+        tag: "Locked into existing vendor",
+        text: "Even under an active contract, most teams run us alongside the incumbent during a 30-day technical evaluation — no rip-and-replace required to start seeing the ramp-time gap.",
+        documentLabel: "Evaluation framework",
+      },
+      {
+        tag: "Too early, still building trust internally",
+        text: "That's the case for starting small — a single-team pilot under Marcus's own mandate doesn't need CFO sign-off, and gives him a concrete win to point to before the Q4 budget conversation.",
+        documentLabel: "Pilot scoping guide",
+      },
+      {
+        tag: "Conflicts with Snowflake partnership",
+        text: "We're a Snowflake-native workflow layer, not a data platform competitor — we read from their existing warehouse rather than duplicating it, so the partnership stays intact.",
+        documentLabel: "Architecture overview",
+      },
+    ],
     discoveryQuestions: [
       { text: "What does your current pre-sales workflow look like from opportunity to technical win?", actionLabel: "Probe gap", category: "Process" },
       { text: "How are you measuring the efficiency of your SE team today?", actionLabel: "Quantify pain", category: "Metrics" },
