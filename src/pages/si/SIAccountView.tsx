@@ -85,7 +85,7 @@ function MeetingCard({ meeting }: { meeting: AccountMeeting }) {
 
 function DealSnapshotCard({ snapshot }: { snapshot: NonNullable<typeof MOCK_ACCOUNT_DETAILS[string]["dealSnapshot"]> }) {
   return (
-    <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+    <div className="rounded-[14px] overflow-hidden h-full flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
       <div className="px-4 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
         <span className="text-sm font-semibold text-[--si-text-primary]">Deal snapshot</span>
         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${HEALTH_STYLES[snapshot.health]}`}>
@@ -130,7 +130,7 @@ function DealSnapshotCard({ snapshot }: { snapshot: NonNullable<typeof MOCK_ACCO
 
 function MutualActionPlanCard({ items }: { items: MutualActionItem[] }) {
   return (
-    <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+    <div className="rounded-[14px] overflow-hidden h-full flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
       <div className="px-4 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
         <span className="text-sm font-semibold text-[--si-text-primary]">Mutual action plan</span>
         <span className="text-[11px] text-[--si-text-muted]">Auto-updated after each meeting</span>
@@ -485,7 +485,7 @@ export default function SIAccountView() {
               </div>
 
               {/* Deal Snapshot + Action Plan — one row */}
-              <div className="grid grid-cols-2 gap-5 items-start">
+              <div className="grid grid-cols-2 gap-5 items-stretch">
                 {/* Deal Snapshot */}
                 {details?.dealSnapshot ? (
                   <DealSnapshotCard snapshot={details.dealSnapshot} />
