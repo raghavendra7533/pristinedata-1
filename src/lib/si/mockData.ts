@@ -1278,6 +1278,7 @@ export const MOCK_ACCOUNT_DETAILS: Record<string, AccountDetails> = {
     mutualActionPlan: [
       { id: "map-q-1", text: "Send exec-level intro email to James Whitfield (CRO).", assignee: "Ashok", status: "due", dateLabel: "Jun 25" },
       { id: "map-q-2", text: "Schedule first discovery call with Anika Sharma.", assignee: "Ashok", status: "target", dateLabel: "before Jul 1" },
+      { id: "map-q-3", text: "Share pipeline efficiency ROI one-pager with Anika ahead of the CRO intro.", assignee: "Ashok", status: "target", dateLabel: "before Jul 5" },
     ],
   },
 
