@@ -175,6 +175,7 @@ export default function SIAccountView() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [localStakeholders, setLocalStakeholders] = useState<Stakeholder[]>([]);
   const [callPrepTopic, setCallPrepTopic] = useState<"Discovery" | "Talking Points" | "Objection Handling">("Discovery");
+  const [showPastEvents, setShowPastEvents] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showNotesModal, setShowNotesModal] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -453,9 +454,9 @@ export default function SIAccountView() {
 
           {/* ── Actions ── */}
           {activeTab === "Actions" && (
-            <div className="grid grid-cols-2 gap-5 items-start">
+            <div className="flex flex-col gap-5">
 
-              {/* Account Brief */}
+              {/* Account Brief — full width */}
               <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
                 <div className="px-5 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
                   <div className="flex items-center gap-2">
@@ -483,25 +484,28 @@ export default function SIAccountView() {
                 </div>
               </div>
 
-              {/* Deal Snapshot */}
-              {details?.dealSnapshot ? (
-                <DealSnapshotCard snapshot={details.dealSnapshot} />
-              ) : (
-                <div className="rounded-[14px] overflow-hidden flex items-center justify-center py-10" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                  <p className="text-sm text-[--si-text-muted]">No deal snapshot available yet.</p>
-                </div>
-              )}
+              {/* Deal Snapshot + Action Plan — one row */}
+              <div className="grid grid-cols-2 gap-5 items-start">
+                {/* Deal Snapshot */}
+                {details?.dealSnapshot ? (
+                  <DealSnapshotCard snapshot={details.dealSnapshot} />
+                ) : (
+                  <div className="rounded-[14px] overflow-hidden flex items-center justify-center py-10" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                    <p className="text-sm text-[--si-text-muted]">No deal snapshot available yet.</p>
+                  </div>
+                )}
 
-              {/* Action Plan */}
-              {details?.mutualActionPlan && details.mutualActionPlan.length > 0 ? (
-                <MutualActionPlanCard items={details.mutualActionPlan} />
-              ) : (
-                <div className="rounded-[14px] overflow-hidden flex items-center justify-center py-10" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                  <p className="text-sm text-[--si-text-muted]">No action plan available yet.</p>
-                </div>
-              )}
+                {/* Action Plan */}
+                {details?.mutualActionPlan && details.mutualActionPlan.length > 0 ? (
+                  <MutualActionPlanCard items={details.mutualActionPlan} />
+                ) : (
+                  <div className="rounded-[14px] overflow-hidden flex items-center justify-center py-10" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                    <p className="text-sm text-[--si-text-muted]">No action plan available yet.</p>
+                  </div>
+                )}
+              </div>
 
-              {/* Timeline */}
+              {/* Timeline — full width, past collapsed, upcoming visible */}
               <div className="rounded-[14px] overflow-hidden flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
                 <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
                   <Icon icon="solar:clock-circle-linear" className="w-4 h-4 text-indigo-500" />
@@ -514,18 +518,42 @@ export default function SIAccountView() {
                       const todayMs = new Date(TIMELINE_TODAY).getTime();
                       const dividerIndex = sorted.findIndex((item) => new Date(item.date).getTime() > todayMs);
                       const insertAt = dividerIndex === -1 ? sorted.length : dividerIndex;
-                      return sorted.map((item, i) => (
-                        <div key={i}>
-                          {i === insertAt && insertAt > 0 && insertAt < sorted.length && (
+                      const pastItems = sorted.slice(0, insertAt);
+                      const futureItems = sorted.slice(insertAt);
+                      return (
+                        <>
+                          {pastItems.length > 0 && (
+                            <div className="mb-2">
+                              <button
+                                onClick={() => setShowPastEvents((v) => !v)}
+                                className="flex items-center gap-1.5 text-xs font-medium text-[--si-text-muted] hover:text-[--si-text-primary] transition-colors mb-2"
+                              >
+                                <Icon icon={showPastEvents ? "solar:alt-arrow-up-linear" : "solar:alt-arrow-down-linear"} className="w-3.5 h-3.5" />
+                                {showPastEvents ? "Hide" : "Show"} {pastItems.length} past event{pastItems.length === 1 ? "" : "s"}
+                              </button>
+                              {showPastEvents && pastItems.map((item, i) => (
+                                <TimelineItem key={i} item={item} isLast={false} />
+                              ))}
+                            </div>
+                          )}
+
+                          {pastItems.length > 0 && futureItems.length > 0 && (
                             <div className="flex items-center gap-2 my-2">
                               <div className="flex-1 h-px" style={{ backgroundColor: "var(--si-card-border)" }} />
                               <span className="text-[10px] font-semibold uppercase tracking-widest text-[--si-text-muted]">Today</span>
                               <div className="flex-1 h-px" style={{ backgroundColor: "var(--si-card-border)" }} />
                             </div>
                           )}
-                          <TimelineItem item={item} isLast={i === sorted.length - 1} />
-                        </div>
-                      ));
+
+                          {futureItems.length > 0 ? (
+                            futureItems.map((item, i) => (
+                              <TimelineItem key={i} item={item} isLast={i === futureItems.length - 1} />
+                            ))
+                          ) : (
+                            <p className="text-sm text-[--si-text-muted]">No upcoming events.</p>
+                          )}
+                        </>
+                      );
                     })()
                   ) : (
                     <p className="text-sm text-[--si-text-muted]">No timeline events yet.</p>
