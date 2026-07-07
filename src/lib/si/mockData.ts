@@ -734,6 +734,23 @@ export const MOCK_PLAYBOOKS: Record<string, PlaybookData> = {
       { text: "Post-growth equity, investors expect pipeline efficiency metrics within 2 quarters — we accelerate that reporting." },
       { text: "Qualified's Pipeline Cloud and our platform are complementary, not competitive — we plug into their motion." },
     ],
+    objections: [
+      {
+        tag: "Overlaps with Pipeline Cloud",
+        text: "We're not a replacement for Pipeline Cloud — we sit on top of it and turn the conversation intelligence it already captures into account-level strategy your AEs can act on same-day.",
+        documentLabel: "Integration map",
+      },
+      {
+        tag: "New CRO, too early to decide",
+        text: "That's exactly why now works — James will want a quick, low-risk win he can point to in his first 90 days. A scoped pilot with Anika's team gives him that without a full platform commitment.",
+        documentLabel: "90-day pilot outline",
+      },
+      {
+        tag: "We compete with some of your customers",
+        text: "We keep account data siloed per customer with no cross-account visibility — happy to walk your security team through the isolation model before this becomes a blocker.",
+        documentLabel: "Security one-pager",
+      },
+    ],
     discoveryQuestions: [
       { text: "What metrics will the new CRO be evaluated on in the first 90 days?", actionLabel: "Map to ROI", category: "Leadership" },
       { text: "How are you currently tracking pipeline conversion rates by segment?", actionLabel: "Find gap", category: "Metrics" },
