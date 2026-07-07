@@ -167,8 +167,6 @@ function MutualActionPlanCard({ items, onToggle }: { items: MutualActionItem[]; 
 const tabs = ["Actions", "Deep Dive", "Intel", "Strategy", "Call Prep"] as const;
 type Tab = typeof tabs[number];
 
-const CALL_PREP_TOPICS = ["Discovery", "Talking Points", "Objection Handling"] as const;
-
 export default function SIAccountView() {
   const { accountId } = useParams<{ accountId: string }>();
   const navigate = useNavigate();
@@ -177,7 +175,6 @@ export default function SIAccountView() {
   const [activeTab, setActiveTab] = useState<Tab>("Actions");
   const [showAddModal, setShowAddModal] = useState(false);
   const [localStakeholders, setLocalStakeholders] = useState<Stakeholder[]>([]);
-  const [callPrepTopic, setCallPrepTopic] = useState<"Discovery" | "Talking Points" | "Objection Handling">("Discovery");
   const [showPastEvents, setShowPastEvents] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showNotesModal, setShowNotesModal] = useState(false);
@@ -977,63 +974,46 @@ export default function SIAccountView() {
           {activeTab === "Call Prep" && (
             <div className="flex flex-col gap-5">
 
-              {/* Topic pill selector */}
-              <div className="flex gap-2">
-                {CALL_PREP_TOPICS.map((topic) => (
-                  <button
-                    key={topic}
-                    onClick={() => setCallPrepTopic(topic)}
-                    className={`text-sm px-4 py-2 rounded-full border transition-colors ${
-                      callPrepTopic === topic
-                        ? "bg-[--si-primary] text-white border-[--si-primary] font-semibold"
-                        : "border-[--si-card-border] text-[--si-text-secondary] hover:text-[--si-text-primary]"
-                    }`}
-                  >
-                    {topic}
-                  </button>
-                ))}
+              {/* Discovery — full width */}
+              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <Icon icon="solar:question-circle-linear" className="w-4 h-4 text-indigo-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Discovery questions</h3>
+                </div>
+                <div className="px-5 py-4">
+                  {playbook?.discoveryQuestions && playbook.discoveryQuestions.length > 0 ? (
+                    (() => {
+                      const grouped = playbook.discoveryQuestions.reduce<Record<string, typeof playbook.discoveryQuestions>>((acc, q) => {
+                        if (!acc[q.category]) acc[q.category] = [];
+                        acc[q.category].push(q);
+                        return acc;
+                      }, {});
+                      const entries = Object.entries(grouped);
+                      return entries.map(([category, questions], idx) => (
+                        <div key={category} className={idx < entries.length - 1 ? "mb-5" : ""}>
+                          <p className="text-[10px] font-semibold tracking-widest text-[--si-text-muted] uppercase mb-2">{category}</p>
+                          <ul className="flex flex-col gap-2">
+                            {questions.map((q, i) => (
+                              <li key={i} className="flex items-start gap-2.5">
+                                <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[--si-text-muted] flex-shrink-0" />
+                                <p className="text-sm text-[--si-text-secondary] leading-relaxed">{q.text}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ));
+                    })()
+                  ) : (
+                    <p className="text-sm text-[--si-text-muted]">No discovery questions generated yet.</p>
+                  )}
+                </div>
               </div>
 
-              {/* Discovery */}
-              {callPrepTopic === "Discovery" && (
-                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
-                  <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
-                    <Icon icon="solar:question-circle-linear" className="w-4 h-4 text-indigo-500" />
-                    <h3 className="text-sm font-semibold text-[--si-text-primary]">Discovery questions</h3>
-                  </div>
-                  <div className="px-5 py-4">
-                    {playbook?.discoveryQuestions && playbook.discoveryQuestions.length > 0 ? (
-                      (() => {
-                        const grouped = playbook.discoveryQuestions.reduce<Record<string, typeof playbook.discoveryQuestions>>((acc, q) => {
-                          if (!acc[q.category]) acc[q.category] = [];
-                          acc[q.category].push(q);
-                          return acc;
-                        }, {});
-                        const entries = Object.entries(grouped);
-                        return entries.map(([category, questions], idx) => (
-                          <div key={category} className={idx < entries.length - 1 ? "mb-5" : ""}>
-                            <p className="text-[10px] font-semibold tracking-widest text-[--si-text-muted] uppercase mb-2">{category}</p>
-                            <ul className="flex flex-col gap-2">
-                              {questions.map((q, i) => (
-                                <li key={i} className="flex items-start gap-2.5">
-                                  <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[--si-text-muted] flex-shrink-0" />
-                                  <p className="text-sm text-[--si-text-secondary] leading-relaxed">{q.text}</p>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ));
-                      })()
-                    ) : (
-                      <p className="text-sm text-[--si-text-muted]">No discovery questions generated yet.</p>
-                    )}
-                  </div>
-                </div>
-              )}
+              {/* Talking Points + Objection Handling — one row */}
+              <div className="grid grid-cols-2 gap-5 items-stretch">
 
-              {/* Talking Points */}
-              {callPrepTopic === "Talking Points" && (
-                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                {/* Talking Points */}
+                <div className="rounded-[14px] overflow-hidden h-full flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
                   <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
                     <Icon icon="solar:chat-round-line-linear" className="w-4 h-4 text-emerald-500" />
                     <h3 className="text-sm font-semibold text-[--si-text-primary]">Talking points</h3>
@@ -1051,11 +1031,9 @@ export default function SIAccountView() {
                     )}
                   </ul>
                 </div>
-              )}
 
-              {/* Objection Handling */}
-              {callPrepTopic === "Objection Handling" && (
-                <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                {/* Objection Handling */}
+                <div className="rounded-[14px] overflow-hidden h-full flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
                   <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
                     <Icon icon="solar:shield-warning-linear" className="w-4 h-4 text-amber-500" />
                     <h3 className="text-sm font-semibold text-[--si-text-primary]">Objection handling</h3>
@@ -1084,7 +1062,8 @@ export default function SIAccountView() {
                     )}
                   </div>
                 </div>
-              )}
+
+              </div>
 
             </div>
           )}
