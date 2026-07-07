@@ -128,7 +128,7 @@ function DealSnapshotCard({ snapshot }: { snapshot: NonNullable<typeof MOCK_ACCO
   );
 }
 
-function MutualActionPlanCard({ items }: { items: MutualActionItem[] }) {
+function MutualActionPlanCard({ items, onToggle }: { items: MutualActionItem[]; onToggle: (id: string) => void }) {
   return (
     <div className="rounded-[14px] overflow-hidden h-full flex flex-col" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
       <div className="px-4 py-3.5 flex items-center justify-between" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
@@ -140,11 +140,14 @@ function MutualActionPlanCard({ items }: { items: MutualActionItem[] }) {
           const s = ACTION_STATUS[item.status];
           return (
             <div key={item.id} className="flex items-start gap-2.5">
-              <div className={`mt-0.5 w-4 h-4 rounded flex-shrink-0 flex items-center justify-center border ${
-                item.status === "done" ? "bg-[--si-primary] border-[--si-primary]" : "border-[--si-card-border]"
-              }`}>
+              <button
+                onClick={() => onToggle(item.id)}
+                className={`mt-0.5 w-4 h-4 rounded flex-shrink-0 flex items-center justify-center border cursor-pointer transition-colors ${
+                  item.status === "done" ? "bg-[--si-primary] border-[--si-primary]" : "border-[--si-card-border] hover:border-[--si-primary]"
+                }`}
+              >
                 {item.status === "done" && <Icon icon="solar:check-read-linear" className="w-2.5 h-2.5 text-white" />}
-              </div>
+              </button>
               <div className="flex-1 min-w-0">
                 <p className={`text-[13px] leading-snug ${s.textClass}`}>{item.text}</p>
                 <p className="text-[11px] text-[--si-text-muted] mt-0.5">
@@ -185,9 +188,11 @@ export default function SIAccountView() {
   const details = accountId ? MOCK_ACCOUNT_DETAILS[accountId] : undefined;
 
   const [timeline, setTimeline] = useState<PlaybookData["timeline"] | undefined>(rawPlaybook?.timeline);
+  const [actionPlanItems, setActionPlanItems] = useState<MutualActionItem[] | undefined>(details?.mutualActionPlan);
 
   useEffect(() => {
     setTimeline(rawPlaybook?.timeline);
+    setActionPlanItems(details?.mutualActionPlan);
   }, [accountId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const playbook = rawPlaybook ? { ...rawPlaybook, timeline: timeline ?? rawPlaybook.timeline } : undefined;
@@ -203,6 +208,23 @@ export default function SIAccountView() {
       { date: new Date().toISOString(), event: `Meeting notes added: "${notes.slice(0, 140)}${notes.length > 140 ? "…" : ""}"`, type: "meeting" as const },
     ]);
     setShowNotesModal(false);
+  }
+
+  function handleToggleActionItem(id: string) {
+    const original = details?.mutualActionPlan?.find((item) => item.id === id);
+    const current = actionPlanItems?.find((item) => item.id === id);
+    if (!current) return;
+    const nowDone = current.status !== "done";
+    const nextStatus = nowDone ? "done" : original?.status ?? "target";
+
+    setActionPlanItems((prev) => prev?.map((item) => (item.id === id ? { ...item, status: nextStatus } : item)));
+
+    if (nowDone) {
+      setTimeline((prev) => [
+        ...(prev ?? rawPlaybook?.timeline ?? []),
+        { date: new Date().toISOString(), event: `Action plan item completed: "${current.text}"`, type: "system" as const },
+      ]);
+    }
   }
 
   if (!account) {
@@ -496,8 +518,8 @@ export default function SIAccountView() {
                 )}
 
                 {/* Action Plan */}
-                {details?.mutualActionPlan && details.mutualActionPlan.length > 0 ? (
-                  <MutualActionPlanCard items={details.mutualActionPlan} />
+                {actionPlanItems && actionPlanItems.length > 0 ? (
+                  <MutualActionPlanCard items={actionPlanItems} onToggle={handleToggleActionItem} />
                 ) : (
                   <div className="rounded-[14px] overflow-hidden flex items-center justify-center py-10" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
                     <p className="text-sm text-[--si-text-muted]">No action plan available yet.</p>
