@@ -32,40 +32,35 @@ const ContentIQ = () => {
   const categories = [
     {
       title: "Quantity",
-      score: 3,
-      maxScore: 5,
+      status: "partial" as const,
       note: "Good volume, but need more case studies",
       icon: "solar:chart-2-bold",
       tooltip: "Measures the breadth of your content library",
     },
     {
       title: "Quality",
-      score: 3,
-      maxScore: 5,
+      status: "partial" as const,
       note: "Content is clear, needs deeper proof points",
       icon: "solar:verified-check-bold",
       tooltip: "Evaluates content clarity and depth",
     },
     {
       title: "Competitive Intelligence",
-      score: 1,
-      maxScore: 5,
+      status: "needs_attention" as const,
       note: "Critical gap: missing competitor comparisons",
       icon: "solar:target-bold",
       tooltip: "Assesses competitive positioning materials",
     },
     {
       title: "Pitch Materials",
-      score: 3,
-      maxScore: 5,
+      status: "partial" as const,
       note: "Decks are strong, add more use-case examples",
       icon: "solar:presentation-graph-bold",
       tooltip: "Reviews sales presentation assets",
     },
     {
       title: "Playbook Support",
-      score: 2,
-      maxScore: 5,
+      status: "needs_attention" as const,
       note: "Limited discovery questions and objection docs",
       icon: "solar:notebook-bold",
       tooltip: "Checks enablement and process documentation",
@@ -80,13 +75,11 @@ const ContentIQ = () => {
     "ROI calculator template",
   ];
 
-  const scoreTableData = [
-    { category: "Quantity", score: "3/5", notes: "Good volume, but need more case studies" },
-    { category: "Quality", score: "3/5", notes: "Content is clear, needs deeper proof points" },
-    { category: "Competitive Intelligence", score: "1/5", notes: "Critical gap: missing competitor comparisons" },
-    { category: "Pitch Materials", score: "3/5", notes: "Decks are strong, add more use-case examples" },
-    { category: "Playbook Support", score: "2/5", notes: "Limited discovery questions and objection docs" },
-  ];
+  const scoreTableData = categories.map((cat) => ({
+    category: cat.title,
+    status: cat.status,
+    notes: cat.note,
+  }));
 
   const evidenceFiles = [
     "Company Overview Deck.pptx",
@@ -189,7 +182,7 @@ const ContentIQ = () => {
             {/* Overall Health Card */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-1">
-                <HealthScoreCard score={3.2} maxScore={5} />
+                <HealthScoreCard categoryStatuses={categories.map((cat) => cat.status)} />
               </div>
               <div className="lg:col-span-2">
                 <GapsSection gaps={gaps} />
@@ -213,10 +206,10 @@ const ContentIQ = () => {
             />
 
             {/* Recommendations */}
-            <RecommendationsSection 
+            <RecommendationsSection
               categories={categories.map(cat => ({
                 title: cat.title,
-                score: cat.score,
+                status: cat.status,
                 icon: cat.icon
               }))}
             />

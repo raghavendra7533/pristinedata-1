@@ -2,10 +2,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
 import { Link } from "react-router-dom";
+import { ContentStatus } from "./types";
 
 interface CategoryScore {
   title: string;
-  score: number;
+  status: ContentStatus;
   icon: string;
 }
 
@@ -14,8 +15,7 @@ interface RecommendationsSectionProps {
 }
 
 export const RecommendationsSection = ({ categories }: RecommendationsSectionProps) => {
-  // Only show recommendations for categories with score <= 2 (weak)
-  const weakCategories = categories.filter(cat => cat.score <= 2);
+  const weakCategories = categories.filter(cat => cat.status === "needs_attention");
   if (weakCategories.length === 0) {
     return (
       <Card className="border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20">
@@ -56,7 +56,7 @@ export const RecommendationsSection = ({ categories }: RecommendationsSectionPro
               <div className="flex-1">
                 <h4 className="font-semibold text-sm">{category.title}</h4>
                 <p className="text-xs text-muted-foreground">
-                  Score: {category.score}/5 — Critical gaps identified
+                  Status: Needs attention — add content to strengthen this area.
                 </p>
               </div>
             </div>

@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
+import { useUserProfileStore } from "@/lib/si/userProfileStore";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -176,19 +178,23 @@ function PlanIcon({ plan }: { plan: Plan }) {
 
 // ─── CTA button ───────────────────────────────────────────────────────────────
 
-function CTAButton({ plan }: { plan: Plan }) {
+function CTAButton({ plan, onSelect }: { plan: Plan; onSelect: (plan: Plan) => void }) {
   const base = "w-full py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 cursor-pointer";
   const styles = {
     ghost: `${base} border border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50`,
     dark: `${base} bg-gray-900 text-white hover:bg-gray-800`,
     indigo: `${base} bg-[#6366F1] text-white hover:bg-indigo-700 shadow-md shadow-indigo-200`,
   };
-  return <button className={styles[plan.ctaStyle]}>{plan.cta}</button>;
+  return (
+    <button className={styles[plan.ctaStyle]} onClick={() => onSelect(plan)}>
+      {plan.cta}
+    </button>
+  );
 }
 
 // ─── Plan card ────────────────────────────────────────────────────────────────
 
-function PlanCard({ plan, billing }: { plan: Plan; billing: BillingCycle }) {
+function PlanCard({ plan, billing, onSelect }: { plan: Plan; billing: BillingCycle; onSelect: (plan: Plan) => void }) {
   const isPro = plan.id === "pro";
   const price = billing === "annual" ? plan.annual : plan.monthly;
 
@@ -251,7 +257,7 @@ function PlanCard({ plan, billing }: { plan: Plan; billing: BillingCycle }) {
         )}
       </div>
 
-      <CTAButton plan={plan} />
+      <CTAButton plan={plan} onSelect={onSelect} />
       <p className="text-center text-xs text-gray-400 mt-2 leading-relaxed">{plan.note}</p>
 
       <div className="mt-5 pt-5 border-t border-gray-100 flex-1">
@@ -445,6 +451,19 @@ function FAQ() {
 
 export default function SIPricingPage() {
   const [billing, setBilling] = useState<BillingCycle>("annual");
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const setPlan = useUserProfileStore((s) => s.setPlan);
+  const returnTo = searchParams.get("returnTo");
+
+  const handleSelectPlan = (plan: Plan) => {
+    setPlan(plan.id);
+    if (plan.id !== "free" && returnTo) {
+      navigate(returnTo);
+    } else {
+      navigate("/si/settings?tab=billing");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-[Manrope,sans-serif]">
@@ -501,7 +520,7 @@ export default function SIPricingPage() {
         {/* Plan cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           {PLANS.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} billing={billing} />
+            <PlanCard key={plan.id} plan={plan} billing={billing} onSelect={handleSelectPlan} />
           ))}
         </div>
 

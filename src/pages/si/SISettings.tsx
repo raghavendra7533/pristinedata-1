@@ -18,13 +18,14 @@ const TAB_GROUPS = [
     label: "Settings",
     tabs: [
       { key: "integrations", label: "Integrations", icon: "solar:link-circle-linear" },
+      { key: "content", label: "Content Library", icon: "solar:folder-with-files-linear" },
       { key: "linktable", label: "Link Table", icon: "solar:table-linear" },
       { key: "notifications", label: "Notifications", icon: "solar:bell-bing-linear" },
     ],
   },
 ] as const;
 
-type TabKey = "profile" | "teams" | "billing" | "integrations" | "linktable" | "notifications";
+type TabKey = "profile" | "teams" | "billing" | "integrations" | "content" | "linktable" | "notifications";
 
 function ComingSoon({ label }: { label: string }) {
   return (
@@ -100,6 +101,7 @@ export default function SISettings() {
         {activeTab === "teams" && <ComingSoon label="Users & Teams" />}
         {activeTab === "billing" && <SICreditManagement embedded />}
         {activeTab === "integrations" && <SIIntegrations embedded />}
+        {activeTab === "content" && <ComingSoon label="Content Library" />}
         {activeTab === "linktable" && <ComingSoon label="Link Table" />}
         {activeTab === "notifications" && <SINotifications />}
       </div>

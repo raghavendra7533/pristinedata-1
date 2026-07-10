@@ -1,19 +1,18 @@
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Icon } from "@iconify/react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ContentStatus, STATUS_BADGE_CLASS, STATUS_LABEL } from "./types";
 
 interface CategoryCardProps {
   title: string;
-  score: number;
-  maxScore: number;
+  status: ContentStatus;
   note: string;
   icon: string;
   tooltip?: string;
 }
 
-export const CategoryCard = ({ title, score, maxScore, note, icon, tooltip }: CategoryCardProps) => {
-  const segments = Array.from({ length: maxScore }, (_, i) => i + 1);
-
+export const CategoryCard = ({ title, status, note, icon, tooltip }: CategoryCardProps) => {
   return (
     <TooltipProvider>
       <Tooltip>
@@ -27,22 +26,9 @@ export const CategoryCard = ({ title, score, maxScore, note, icon, tooltip }: Ca
                   </div>
                   <h3 className="font-semibold text-foreground">{title}</h3>
                 </div>
-                <span className="text-2xl font-bold text-primary">
-                  {score}<span className="text-lg text-muted-foreground">/{maxScore}</span>
-                </span>
+                <Badge className={STATUS_BADGE_CLASS[status]}>{STATUS_LABEL[status]}</Badge>
               </div>
-              
-              <div className="flex gap-1">
-                {segments.map((seg) => (
-                  <div
-                    key={seg}
-                    className={`h-2 flex-1 rounded-full transition-colors ${
-                      seg <= score ? "bg-primary" : "bg-muted"
-                    }`}
-                  />
-                ))}
-              </div>
-              
+
               <p className="text-sm text-muted-foreground">{note}</p>
             </CardContent>
           </Card>

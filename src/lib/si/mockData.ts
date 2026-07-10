@@ -1,4 +1,4 @@
-import type { SignalEvent, WatchlistAccount, ICPAccount, PlaybookData, PlaybookListItem, AccountDetails } from "./types";
+import type { SignalEvent, WatchlistAccount, ICPAccount, PlaybookData, PlaybookListItem, AccountDetails, OutboundSequence } from "./types";
 
 // Helper: ISO date N days ago (negative n = N days in the future)
 function daysAgo(n: number): string {
@@ -255,6 +255,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "501–1,000",
     location: "San Francisco, CA",
     addedAt: daysAgo(14),
+    lastOutreachDate: daysAgo(10),
     monitoredSignals: ["new_funding", "leadership_change", "hiring_surge"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-lattice"),
     intentScore: 87,
@@ -271,6 +272,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "1,001–5,000",
     location: "San Francisco, CA",
     addedAt: daysAgo(20),
+    lastOutreachDate: daysAgo(15),
     monitoredSignals: ["hiring_surge", "expansion", "intent_surge"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-gong"),
     intentScore: 92,
@@ -287,6 +289,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "1,001–5,000",
     location: "Seattle, WA",
     addedAt: daysAgo(5),
+    lastOutreachDate: null,
     monitoredSignals: ["intent_surge", "tech_change"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-outreach"),
     intentScore: 81,
@@ -303,6 +306,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "501–1,000",
     location: "Atlanta, GA",
     addedAt: daysAgo(10),
+    lastOutreachDate: daysAgo(8),
     monitoredSignals: ["tech_change", "hiring_surge"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-salesloft"),
     intentScore: 55,
@@ -319,6 +323,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "101–500",
     location: "San Francisco, CA",
     addedAt: daysAgo(7),
+    lastOutreachDate: daysAgo(6),
     monitoredSignals: ["leadership_change", "new_funding"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-qualified"),
     intentScore: 91,
@@ -335,6 +340,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "1,001–5,000",
     location: "San Francisco, CA",
     addedAt: daysAgo(3),
+    lastOutreachDate: null,
     monitoredSignals: ["expansion", "intent_surge"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-6sense"),
     intentScore: 78,
@@ -351,6 +357,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "501–1,000",
     location: "Sunnyvale, CA",
     addedAt: daysAgo(25),
+    lastOutreachDate: daysAgo(20),
     monitoredSignals: ["new_funding", "hiring_surge"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-clari"),
     intentScore: 83,
@@ -367,6 +374,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "101–500",
     location: "New York, NY",
     addedAt: daysAgo(18),
+    lastOutreachDate: null,
     monitoredSignals: ["hiring_surge", "leadership_change"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-bombora"),
     intentScore: 44,
@@ -383,6 +391,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "101–500",
     location: "San Francisco, CA",
     addedAt: daysAgo(30),
+    lastOutreachDate: null,
     monitoredSignals: ["intent_surge"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-clearbit"),
     intentScore: 31,
@@ -399,6 +408,7 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
     employees: "501–1,000",
     location: "San Francisco, CA",
     addedAt: daysAgo(12),
+    lastOutreachDate: daysAgo(9),
     monitoredSignals: ["tech_change", "intent_surge"],
     signals: MOCK_SIGNALS.filter((s) => s.accountId === "acc-demandbase"),
     intentScore: 58,
@@ -412,31 +422,44 @@ export const MOCK_WATCHLIST_ACCOUNTS: WatchlistAccount[] = [
 // ---------------------------------------------------------------------------
 
 export const MOCK_ICP_RESULTS: ICPAccount[] = [
-  { id: "icp-001", companyName: "Lattice", domain: "lattice.com", industry: "SaaS", revenue: "$50M–$100M", employees: 750, location: "San Francisco, CA", icpScore: 96, isWatched: true },
-  { id: "icp-002", companyName: "Gong", domain: "gong.io", industry: "SaaS", revenue: "$100M+", employees: 2400, location: "San Francisco, CA", icpScore: 94, isWatched: true },
-  { id: "icp-003", companyName: "Clari", domain: "clari.com", industry: "SaaS", revenue: "$100M+", employees: 800, location: "Sunnyvale, CA", icpScore: 92, isWatched: true },
-  { id: "icp-004", companyName: "Qualified", domain: "qualified.com", industry: "SaaS", revenue: "$10M–$50M", employees: 250, location: "San Francisco, CA", icpScore: 91, isWatched: true },
-  { id: "icp-005", companyName: "6sense", domain: "6sense.com", industry: "SaaS", revenue: "$100M+", employees: 1800, location: "San Francisco, CA", icpScore: 89, isWatched: true },
-  { id: "icp-006", companyName: "Outreach", domain: "outreach.io", industry: "SaaS", revenue: "$100M+", employees: 1200, location: "Seattle, WA", icpScore: 88, isWatched: true },
-  { id: "icp-007", companyName: "Salesloft", domain: "salesloft.com", industry: "SaaS", revenue: "$50M–$100M", employees: 600, location: "Atlanta, GA", icpScore: 86, isWatched: true },
-  { id: "icp-008", companyName: "Chorus.ai", domain: "chorus.ai", industry: "SaaS", revenue: "$10M–$50M", employees: 320, location: "San Francisco, CA", icpScore: 84, isWatched: false },
-  { id: "icp-009", companyName: "Highspot", domain: "highspot.com", industry: "SaaS", revenue: "$50M–$100M", employees: 550, location: "Seattle, WA", icpScore: 83, isWatched: false },
-  { id: "icp-010", companyName: "Seismic", domain: "seismic.com", industry: "SaaS", revenue: "$50M–$100M", employees: 700, location: "San Diego, CA", icpScore: 81, isWatched: false },
-  { id: "icp-011", companyName: "Bombora", domain: "bombora.com", industry: "SaaS", revenue: "$10M–$50M", employees: 280, location: "New York, NY", icpScore: 79, isWatched: true },
-  { id: "icp-012", companyName: "Clearbit", domain: "clearbit.com", industry: "SaaS", revenue: "$10M–$50M", employees: 200, location: "San Francisco, CA", icpScore: 78, isWatched: true },
-  { id: "icp-013", companyName: "Demandbase", domain: "demandbase.com", industry: "SaaS", revenue: "$50M–$100M", employees: 650, location: "San Francisco, CA", icpScore: 77, isWatched: true },
-  { id: "icp-014", companyName: "Apollo.io", domain: "apollo.io", industry: "SaaS", revenue: "$10M–$50M", employees: 450, location: "Remote", icpScore: 76, isWatched: false },
-  { id: "icp-015", companyName: "ZoomInfo", domain: "zoominfo.com", industry: "SaaS", revenue: "$100M+", employees: 3000, location: "Vancouver, WA", icpScore: 74, isWatched: false },
-  { id: "icp-016", companyName: "Drift", domain: "drift.com", industry: "SaaS", revenue: "$50M–$100M", employees: 500, location: "Boston, MA", icpScore: 73, isWatched: false },
-  { id: "icp-017", companyName: "Intercom", domain: "intercom.com", industry: "SaaS", revenue: "$100M+", employees: 900, location: "San Francisco, CA", icpScore: 71, isWatched: false },
-  { id: "icp-018", companyName: "HubSpot", domain: "hubspot.com", industry: "SaaS", revenue: "$100M+", employees: 7000, location: "Cambridge, MA", icpScore: 69, isWatched: false },
-  { id: "icp-019", companyName: "Gainsight", domain: "gainsight.com", industry: "SaaS", revenue: "$50M–$100M", employees: 800, location: "San Francisco, CA", icpScore: 67, isWatched: false },
-  { id: "icp-020", companyName: "Pendo", domain: "pendo.io", industry: "SaaS", revenue: "$10M–$50M", employees: 400, location: "Raleigh, NC", icpScore: 65, isWatched: false },
-  { id: "icp-021", companyName: "Mixpanel", domain: "mixpanel.com", industry: "SaaS", revenue: "$10M–$50M", employees: 350, location: "San Francisco, CA", icpScore: 63, isWatched: false },
-  { id: "icp-022", companyName: "Segment", domain: "segment.com", industry: "SaaS", revenue: "$50M–$100M", employees: 600, location: "San Francisco, CA", icpScore: 61, isWatched: false },
-  { id: "icp-023", companyName: "Amplitude", domain: "amplitude.com", industry: "SaaS", revenue: "$50M–$100M", employees: 750, location: "San Francisco, CA", icpScore: 58, isWatched: false },
-  { id: "icp-024", companyName: "Heap", domain: "heap.io", industry: "SaaS", revenue: "$10M–$50M", employees: 250, location: "San Francisco, CA", icpScore: 54, isWatched: false },
-  { id: "icp-025", companyName: "FullStory", domain: "fullstory.com", industry: "SaaS", revenue: "$10M–$50M", employees: 320, location: "Atlanta, GA", icpScore: 51, isWatched: false },
+  { id: "icp-001", companyName: "Lattice", domain: "lattice.com", industry: "SaaS", revenue: "$50M–$100M", employees: 750, location: "San Francisco, CA", icpScore: 96, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-002", companyName: "Gong", domain: "gong.io", industry: "SaaS", revenue: "$100M+", employees: 2400, location: "San Francisco, CA", icpScore: 94, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-003", companyName: "Clari", domain: "clari.com", industry: "SaaS", revenue: "$100M+", employees: 800, location: "Sunnyvale, CA", icpScore: 92, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-004", companyName: "Qualified", domain: "qualified.com", industry: "SaaS", revenue: "$10M–$50M", employees: 250, location: "San Francisco, CA", icpScore: 91, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-005", companyName: "6sense", domain: "6sense.com", industry: "SaaS", revenue: "$100M+", employees: 1800, location: "San Francisco, CA", icpScore: 89, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-006", companyName: "Outreach", domain: "outreach.io", industry: "SaaS", revenue: "$100M+", employees: 1200, location: "Seattle, WA", icpScore: 88, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-007", companyName: "Salesloft", domain: "salesloft.com", industry: "SaaS", revenue: "$50M–$100M", employees: 600, location: "Atlanta, GA", icpScore: 86, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-008", companyName: "Chorus.ai", domain: "chorus.ai", industry: "SaaS", revenue: "$10M–$50M", employees: 320, location: "San Francisco, CA", icpScore: 84, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-009", companyName: "Highspot", domain: "highspot.com", industry: "SaaS", revenue: "$50M–$100M", employees: 550, location: "Seattle, WA", icpScore: 83, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-010", companyName: "Seismic", domain: "seismic.com", industry: "SaaS", revenue: "$50M–$100M", employees: 700, location: "San Diego, CA", icpScore: 81, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-011", companyName: "Bombora", domain: "bombora.com", industry: "SaaS", revenue: "$10M–$50M", employees: 280, location: "New York, NY", icpScore: 79, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-012", companyName: "Clearbit", domain: "clearbit.com", industry: "SaaS", revenue: "$10M–$50M", employees: 200, location: "San Francisco, CA", icpScore: 78, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-013", companyName: "Demandbase", domain: "demandbase.com", industry: "SaaS", revenue: "$50M–$100M", employees: 650, location: "San Francisco, CA", icpScore: 77, isWatched: true, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-014", companyName: "Apollo.io", domain: "apollo.io", industry: "SaaS", revenue: "$10M–$50M", employees: 450, location: "Remote", icpScore: 76, isWatched: false, matchedAt: daysAgo(2), touched: false },
+  { id: "icp-015", companyName: "ZoomInfo", domain: "zoominfo.com", industry: "SaaS", revenue: "$100M+", employees: 3000, location: "Vancouver, WA", icpScore: 74, isWatched: false, matchedAt: daysAgo(3), touched: false },
+  { id: "icp-016", companyName: "Drift", domain: "drift.com", industry: "SaaS", revenue: "$50M–$100M", employees: 500, location: "Boston, MA", icpScore: 73, isWatched: false, matchedAt: daysAgo(4), touched: false },
+  { id: "icp-017", companyName: "Intercom", domain: "intercom.com", industry: "SaaS", revenue: "$100M+", employees: 900, location: "San Francisco, CA", icpScore: 71, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-018", companyName: "HubSpot", domain: "hubspot.com", industry: "SaaS", revenue: "$100M+", employees: 7000, location: "Cambridge, MA", icpScore: 69, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-019", companyName: "Gainsight", domain: "gainsight.com", industry: "SaaS", revenue: "$50M–$100M", employees: 800, location: "San Francisco, CA", icpScore: 67, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-020", companyName: "Pendo", domain: "pendo.io", industry: "SaaS", revenue: "$10M–$50M", employees: 400, location: "Raleigh, NC", icpScore: 65, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-021", companyName: "Mixpanel", domain: "mixpanel.com", industry: "SaaS", revenue: "$10M–$50M", employees: 350, location: "San Francisco, CA", icpScore: 63, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-022", companyName: "Segment", domain: "segment.com", industry: "SaaS", revenue: "$50M–$100M", employees: 600, location: "San Francisco, CA", icpScore: 61, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-023", companyName: "Amplitude", domain: "amplitude.com", industry: "SaaS", revenue: "$50M–$100M", employees: 750, location: "San Francisco, CA", icpScore: 58, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-024", companyName: "Heap", domain: "heap.io", industry: "SaaS", revenue: "$10M–$50M", employees: 250, location: "San Francisco, CA", icpScore: 54, isWatched: false, matchedAt: daysAgo(35), touched: true },
+  { id: "icp-025", companyName: "FullStory", domain: "fullstory.com", industry: "SaaS", revenue: "$10M–$50M", employees: 320, location: "Atlanta, GA", icpScore: 51, isWatched: false, matchedAt: daysAgo(35), touched: true },
+];
+
+// ---------------------------------------------------------------------------
+// MOCK_OUTBOUND_SEQUENCES — feeds the low-reply-rate commitment/silence rule
+// ---------------------------------------------------------------------------
+
+export const MOCK_OUTBOUND_SEQUENCES: OutboundSequence[] = [
+  { id: "seq-001", segment: "fintech", sentAt: daysAgo(9), replyCount: 0 },
+  { id: "seq-002", segment: "fintech", sentAt: daysAgo(7), replyCount: 0 },
+  { id: "seq-003", segment: "fintech", sentAt: daysAgo(4), replyCount: 0 },
+  { id: "seq-004", segment: "fintech", sentAt: daysAgo(2), replyCount: 0 },
+  { id: "seq-005", segment: "healthtech", sentAt: daysAgo(6), replyCount: 3 },
+  { id: "seq-006", segment: "healthtech", sentAt: daysAgo(3), replyCount: 1 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -891,6 +914,7 @@ export const MOCK_PLAYBOOKS: Record<string, PlaybookData> = {
 // MOCK_PLAYBOOK_LIST — summary rows for the Playbook list view
 // ---------------------------------------------------------------------------
 
+// `stages` below is placeholder mock data — no backend/deal-progress source exists yet; replace with real per-account stage data when available.
 export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
   {
     id: "pb-lattice",
@@ -899,6 +923,12 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     status: "Active",
     lastUpdated: daysAgo(1),
     nextAction: "Send personalized intro email to new VP of Sales Engineering",
+    stages: [
+      { name: "Playbook Generated", status: "completed", description: "Playbook generated from funding signal and account research", date: daysAgo(6) },
+      { name: "Meeting Completed", status: "completed", description: "Meeting completed with Marcus Chen, VP Sales Engineering", date: daysAgo(3) },
+      { name: "Send Intro Email", status: "current", description: "Send personalized intro email to new VP of Sales Engineering", date: daysAgo(1) },
+      { name: "Send the Quote", status: "upcoming", description: "Prepare and send pricing proposal", date: null },
+    ],
   },
   {
     id: "pb-qualified",
@@ -907,6 +937,12 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     status: "Active",
     lastUpdated: daysAgo(2),
     nextAction: "Draft exec-level outreach email referencing Pipeline Cloud expansion",
+    stages: [
+      { name: "Playbook Generated", status: "completed", description: "Playbook generated from expansion signal", date: daysAgo(5) },
+      { name: "Draft Outreach Email", status: "current", description: "Draft exec-level outreach email referencing Pipeline Cloud expansion", date: daysAgo(2) },
+      { name: "Send Outreach Email", status: "upcoming", description: "Send drafted email to exec stakeholder", date: null },
+      { name: "Schedule Meeting", status: "upcoming", description: "Schedule intro call once email gets a reply", date: null },
+    ],
   },
   {
     id: "pb-clari",
@@ -915,6 +951,11 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     status: "Active",
     lastUpdated: daysAgo(0),
     nextAction: "Identify the hiring manager for the data infrastructure roles on LinkedIn",
+    stages: [
+      { name: "Playbook Generated", status: "completed", description: "Playbook generated from hiring surge signal", date: daysAgo(4) },
+      { name: "Identify Hiring Manager", status: "current", description: "Identify the hiring manager for the data infrastructure roles on LinkedIn", date: daysAgo(0) },
+      { name: "Send Intro Message", status: "upcoming", description: "Reach out to hiring manager with tailored message", date: null },
+    ],
   },
   {
     id: "pb-gong",
@@ -923,6 +964,11 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     status: "Inactive",
     lastUpdated: daysAgo(9),
     nextAction: "Re-engage once mid-market launch settles",
+    stages: [
+      { name: "Playbook Generated", status: "completed", description: "Playbook generated from mid-market expansion signal", date: daysAgo(12) },
+      { name: "Initial Outreach Sent", status: "completed", description: "Initial outreach sent, no response received", date: daysAgo(9) },
+      { name: "Re-engage", status: "upcoming", description: "Re-engage once mid-market launch settles", date: null },
+    ],
   },
   {
     id: "pb-6sense",
@@ -931,6 +977,12 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     status: "Active",
     lastUpdated: daysAgo(4),
     nextAction: "Follow up on EMEA expansion with localization angle",
+    stages: [
+      { name: "Playbook Generated", status: "completed", description: "Playbook generated from EMEA expansion signal", date: daysAgo(7) },
+      { name: "Initial Email Sent", status: "completed", description: "Initial outreach email sent referencing EMEA expansion", date: daysAgo(5) },
+      { name: "Follow Up", status: "current", description: "Follow up on EMEA expansion with localization angle", date: daysAgo(4) },
+      { name: "Schedule Meeting", status: "upcoming", description: "Schedule discovery call with EMEA team", date: null },
+    ],
   },
   {
     id: "pb-outreach",
@@ -939,6 +991,12 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     status: "Closed-Won",
     lastUpdated: daysAgo(14),
     nextAction: "Kick off onboarding call with the RevOps team",
+    stages: [
+      { name: "Playbook Generated", status: "completed", description: "Playbook generated from initial account research", date: daysAgo(30) },
+      { name: "Meeting Completed", status: "completed", description: "Meeting completed with RevOps team, deal closed-won", date: daysAgo(16) },
+      { name: "Send the Quote", status: "completed", description: "Quote sent and signed by RevOps team", date: daysAgo(15) },
+      { name: "Kickoff Onboarding", status: "current", description: "Kick off onboarding call with the RevOps team", date: daysAgo(14) },
+    ],
   },
   {
     id: "pb-salesloft",
@@ -947,6 +1005,11 @@ export const MOCK_PLAYBOOK_LIST: PlaybookListItem[] = [
     status: "Closed-Lost",
     lastUpdated: daysAgo(20),
     nextAction: "Revisit in Q3 once budget cycle resets",
+    stages: [
+      { name: "Playbook Generated", status: "completed", description: "Playbook generated from account research", date: daysAgo(35) },
+      { name: "Meeting Completed", status: "completed", description: "Meeting completed, deal lost to budget freeze", date: daysAgo(22) },
+      { name: "Revisit in Q3", status: "upcoming", description: "Revisit in Q3 once budget cycle resets", date: null },
+    ],
   },
 ];
 
@@ -964,6 +1027,7 @@ export const DEMO_ACCOUNTS: WatchlistAccount[] = [
     employees: "1001–5000",
     location: "San Francisco, CA",
     addedAt: daysAgo(10),
+    lastOutreachDate: daysAgo(6),
     monitoredSignals: ["hiring_surge", "expansion", "new_funding"],
     signals: [
       {
@@ -997,6 +1061,7 @@ export const DEMO_ACCOUNTS: WatchlistAccount[] = [
     employees: "1001–5000",
     location: "Seattle, WA",
     addedAt: daysAgo(15),
+    lastOutreachDate: null,
     monitoredSignals: ["intent_surge", "tech_change"],
     signals: [
       {
@@ -1021,6 +1086,7 @@ export const DEMO_ACCOUNTS: WatchlistAccount[] = [
     employees: "501–1000",
     location: "Sunnyvale, CA",
     addedAt: daysAgo(20),
+    lastOutreachDate: daysAgo(14),
     monitoredSignals: ["new_funding", "hiring_surge"],
     signals: [
       {
@@ -1054,6 +1120,7 @@ export const DEMO_ACCOUNTS: WatchlistAccount[] = [
     employees: "501–1000",
     location: "San Francisco, CA",
     addedAt: daysAgo(8),
+    lastOutreachDate: daysAgo(5),
     monitoredSignals: ["tech_change"],
     signals: [
       {
@@ -1078,6 +1145,7 @@ export const DEMO_ACCOUNTS: WatchlistAccount[] = [
     employees: "101–500",
     location: "New York, NY",
     addedAt: daysAgo(25),
+    lastOutreachDate: null,
     monitoredSignals: ["leadership_change", "hiring_surge"],
     signals: [
       {

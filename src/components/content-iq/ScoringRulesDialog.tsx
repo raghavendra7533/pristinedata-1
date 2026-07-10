@@ -76,14 +76,14 @@ export const ScoringRulesDialog = ({ open, onOpenChange }: ScoringRulesDialogPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl">Content IQ Scoring Rules</DialogTitle>
+          <DialogTitle className="text-2xl">Content IQ Coverage Rules</DialogTitle>
           <DialogDescription>
-            Understanding how your content health score is calculated
+            Understanding how your content coverage status is determined
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 mt-4">
-          {/* Overall Scoring */}
+          {/* Overall Coverage */}
           <Card className="border-primary/20 bg-primary/5">
             <CardContent className="pt-6">
               <div className="flex items-start gap-3">
@@ -91,23 +91,25 @@ export const ScoringRulesDialog = ({ open, onOpenChange }: ScoringRulesDialogPro
                   <Icon icon="solar:info-circle-bold" className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg mb-2">Overall Health Score</h3>
+                  <h3 className="font-semibold text-lg mb-2">Coverage Status</h3>
                   <p className="text-sm text-muted-foreground mb-3">
-                    Your overall health score (1.0–5.0) is calculated as the average of all five category scores.
-                    Each category is equally weighted to ensure comprehensive coverage across all dimensions of content quality.
+                    Each category is assigned one of three coverage states based on how much relevant content
+                    exists for it. We don't show a numeric score — semantic content matching doesn't produce a
+                    stable number run to run, so we surface state instead of a score.
                   </p>
+                  {/* TODO: confirm exact thresholds with Ashok */}
                   <div className="grid grid-cols-3 gap-3 text-xs">
                     <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
-                      <div className="font-semibold text-emerald-700 dark:text-emerald-400">4.0–5.0 Excellent</div>
-                      <div className="text-emerald-600 dark:text-emerald-500 mt-1">Comprehensive & sales-ready</div>
+                      <div className="font-semibold text-emerald-700 dark:text-emerald-400">Covered</div>
+                      <div className="text-emerald-600 dark:text-emerald-500 mt-1">3+ matching content assets found</div>
                     </div>
                     <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
-                      <div className="font-semibold text-amber-700 dark:text-amber-400">2.5–3.9 Good</div>
-                      <div className="text-amber-600 dark:text-amber-500 mt-1">Solid foundation</div>
+                      <div className="font-semibold text-amber-700 dark:text-amber-400">Partial</div>
+                      <div className="text-amber-600 dark:text-amber-500 mt-1">1–2 matching content assets found</div>
                     </div>
                     <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
-                      <div className="font-semibold text-rose-700 dark:text-rose-400">1.0–2.4 Needs Improvement</div>
-                      <div className="text-rose-600 dark:text-rose-500 mt-1">Critical gaps</div>
+                      <div className="font-semibold text-rose-700 dark:text-rose-400">Needs attention</div>
+                      <div className="text-rose-600 dark:text-rose-500 mt-1">No matching content assets found</div>
                     </div>
                   </div>
                 </div>
@@ -117,7 +119,7 @@ export const ScoringRulesDialog = ({ open, onOpenChange }: ScoringRulesDialogPro
 
           {/* Category Breakdown */}
           <div>
-            <h3 className="font-semibold text-lg mb-4">Category Scoring Criteria</h3>
+            <h3 className="font-semibold text-lg mb-4">Category Coverage Criteria</h3>
             <div className="space-y-4">
               {categories.map((category) => (
                 <Card key={category.name} className="hover:shadow-md transition-shadow">
@@ -132,7 +134,7 @@ export const ScoringRulesDialog = ({ open, onOpenChange }: ScoringRulesDialogPro
                       </div>
                     </div>
                     <div className="ml-11">
-                      <p className="text-xs font-medium text-muted-foreground mb-2">Scoring factors:</p>
+                      <p className="text-xs font-medium text-muted-foreground mb-2">Coverage factors:</p>
                       <ul className="space-y-1.5">
                         {category.criteria.map((criterion, idx) => (
                           <li key={idx} className="text-sm flex items-start gap-2">
@@ -153,7 +155,7 @@ export const ScoringRulesDialog = ({ open, onOpenChange }: ScoringRulesDialogPro
             <CardContent className="pt-6">
               <p className="text-xs text-muted-foreground">
                 <strong>Assessment methodology:</strong> Content IQ analyzes your uploaded files, metadata, and content structure
-                to evaluate each category. Scores are assigned based on the presence, quality, and completeness of relevant materials.
+                to evaluate each category. Coverage status is assigned based on the presence, quality, and completeness of relevant materials.
                 The system identifies gaps by comparing your library against best-practice sales enablement frameworks.
               </p>
             </CardContent>

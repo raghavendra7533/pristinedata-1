@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { WatchlistAccount, ICPConfig, SignalType } from "./types";
+import type { WatchlistAccount, ICPConfig, SignalType, Persona } from "./types";
 
 interface UserProfile {
   name: string;
@@ -14,6 +14,9 @@ interface UserProfile {
   linkedin?: string;
   watchedDomains?: string[];
   connectedNotetaker?: string | null;
+  // Not yet captured by onboarding UI (out of scope for this task) — defaults
+  // to founder_doing_both, which is the safe "no persona weighting" behavior.
+  persona: Persona;
 }
 
 type PlanId = "free" | "starter" | "pro";
@@ -43,7 +46,7 @@ export const useUserProfileStore = create<UserProfileState>()(
       onboardingCompleted: false,
       profile: null,
       watchedAccounts: [],
-      credits: { plan: "pro", used: 23, total: 3500 },
+      credits: { plan: "free", used: 8, total: 50 },
       setOnboardingCompleted: (value) => set({ onboardingCompleted: value }),
       setProfile: ({ onboardingCompleted: oc, ...profile }) =>
         set((s) => ({
@@ -64,6 +67,13 @@ export const useUserProfileStore = create<UserProfileState>()(
           },
         })),
     }),
-    { name: "si-user-profile", version: 2 }
+    {
+      name: "si-user-profile",
+      version: 3,
+      migrate: (state) => {
+        // v3: plan now gates premium features (e.g. Call Prep) — reset stale sessions to the real default.
+        return { ...(state as UserProfileState), credits: { plan: "free", used: 8, total: 50 } };
+      },
+    }
   )
 );

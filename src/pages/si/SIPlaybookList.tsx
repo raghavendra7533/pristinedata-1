@@ -2,6 +2,70 @@ import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { MOCK_PLAYBOOK_LIST, MOCK_WATCHLIST_ACCOUNTS } from "@/lib/si/mockData";
+import type { PlaybookStage } from "@/lib/si/types";
+
+const STAGE_COLOR: Record<PlaybookStage["status"], string> = {
+  completed: "#10B981",
+  current: "#F59E0B",
+  upcoming: "#D1D5DB",
+};
+
+function StageTimeline({ stages }: { stages: PlaybookStage[] }) {
+  if (stages.length === 0) return null;
+
+  // Rendered most-recent/future first, earliest last — matches Watchlist's recent-first ordering.
+  const ordered = [...stages].reverse();
+
+  return (
+    <div className="mt-[5px]">
+      {ordered.map((stage, i) => {
+        const isLast = i === ordered.length - 1;
+        return (
+          <div key={stage.name} className="flex gap-2.5">
+            <div className="flex flex-col items-center shrink-0">
+              {stage.status === "upcoming" ? (
+                <div
+                  className="w-2 h-2 rounded-full shrink-0 mt-[5px]"
+                  style={{ backgroundColor: "transparent", border: `1.5px solid ${STAGE_COLOR.upcoming}` }}
+                />
+              ) : (
+                <div
+                  className="w-2 h-2 rounded-full shrink-0 mt-[5px]"
+                  style={{ backgroundColor: STAGE_COLOR[stage.status] }}
+                />
+              )}
+              {!isLast && (
+                stage.status !== "upcoming" && ordered[i + 1].status !== "upcoming" ? (
+                  <div className="w-px flex-1 bg-gray-200 mt-1" />
+                ) : (
+                  <div className="flex-1 mt-1" style={{ borderLeft: "1px dotted #D1D5DB", width: 0 }} />
+                )
+              )}
+            </div>
+            <div className={`flex-1 min-w-0 ${!isLast ? "pb-4" : ""}`}>
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <span
+                  className="text-[10px] font-bold uppercase tracking-wider"
+                  style={{ color: STAGE_COLOR[stage.status] }}
+                >
+                  {stage.name}
+                </span>
+                {stage.date && (
+                  <span className="text-[10px] text-gray-400">
+                    · {formatRelative(stage.date)}
+                  </span>
+                )}
+              </div>
+              <p className="text-[13px] font-normal text-gray-900 leading-snug">
+                {stage.description}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 type StatusChip = "all" | "Active" | "Inactive" | "Closed-Won" | "Closed-Lost";
 
@@ -173,7 +237,7 @@ export default function SIPlaybookList() {
             return (
               <div
                 key={pb.id}
-                className="rounded-[12px] px-[18px] py-[14px]"
+                className="rounded-[12px] overflow-hidden flex flex-col"
                 style={{
                   border: "1px solid var(--si-card-border)",
                   boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
@@ -181,7 +245,7 @@ export default function SIPlaybookList() {
                 }}
               >
                 {/* Top row */}
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-3 px-5 py-4">
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     <AccountInitialBadge name={pb.accountName} domain={account?.domain} size={34} />
                     <div className="flex-1 min-w-0">
@@ -217,10 +281,7 @@ export default function SIPlaybookList() {
                           {pb.status}
                         </span>
                       </div>
-                      <p className="text-xs leading-relaxed text-[--si-text-secondary] mt-[5px]">
-                        <span className="font-semibold text-[--si-text-primary]">Next step: </span>
-                        {pb.nextAction}
-                      </p>
+                      <StageTimeline stages={pb.stages} />
                     </div>
                   </div>
                   <span className="text-[11px] text-[--si-text-muted] flex-shrink-0 mt-0.5">
@@ -228,37 +289,18 @@ export default function SIPlaybookList() {
                   </span>
                 </div>
 
-                {/* Bottom row */}
+                {/* Bottom action strip */}
                 <div
-                  className="flex items-center justify-between mt-3 pt-[10px]"
-                  style={{ borderTop: "1px solid var(--si-card-border)" }}
+                  className="flex items-center justify-between border-t px-3 py-0"
+                  style={{ borderColor: "var(--si-card-border)" }}
                 >
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => navigate(`/si/accounts/${pb.accountId}`)}
-                      className="flex items-center gap-[5px] text-[11px] font-semibold px-3 py-[5px] rounded-[7px]"
-                      style={{
-                        backgroundColor: "var(--si-bg)",
-                        color: "var(--si-text-secondary)",
-                        border: "1px solid var(--si-card-border)",
-                      }}
-                    >
-                      <Icon icon="solar:buildings-2-linear" width={11} />
-                      View Account
-                    </button>
-                    <button
-                      onClick={() => navigate(`/si/playbook/${pb.accountId}`)}
-                      className="flex items-center gap-[5px] text-[11px] font-bold px-3 py-[5px] rounded-[7px]"
-                      style={{
-                        backgroundColor: "rgba(99,102,241,0.08)",
-                        color: "var(--si-primary)",
-                        border: "1px solid rgba(99,102,241,0.18)",
-                      }}
-                    >
-                      <Icon icon="solar:document-text-linear" width={11} />
-                      View Playbook
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => navigate(`/si/accounts/${pb.accountId}`)}
+                    className="flex items-center gap-1.5 px-3 py-2.5 text-[13px] font-medium text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
+                  >
+                    <Icon icon="solar:notebook-bookmark-linear" className="w-4 h-4" />
+                    View Account
+                  </button>
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-medium text-[--si-text-muted]">Urgency</span>
                     <UrgencyDots level={urgency} />

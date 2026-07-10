@@ -4,9 +4,7 @@ import type { WatchlistAccount } from "@/lib/si/types";
 
 interface AccountWatchCardProps {
   account: WatchlistAccount;
-  hasPlaybook?: boolean;
   onViewAccount: () => void;
-  onViewPlaybook: () => void;
   onRemove: () => void;
 }
 
@@ -24,9 +22,7 @@ function formatRelativeTime(isoDate: string): string {
 
 export function AccountWatchCard({
   account,
-  hasPlaybook = false,
   onViewAccount,
-  onViewPlaybook,
   onRemove,
 }: AccountWatchCardProps) {
   const recentSignals = [...account.signals]
@@ -144,18 +140,8 @@ return (
             onClick={onViewAccount}
             className="flex items-center gap-1.5 px-3 py-2.5 text-[13px] font-medium text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
           >
-            <Icon icon="solar:building-2-linear" className="w-4 h-4" />
+            <Icon icon="solar:notebook-bookmark-linear" className="w-4 h-4" />
             View Account
-          </button>
-
-          <div className="w-px h-4 bg-gray-200 mx-1" />
-
-          <button
-            onClick={onViewPlaybook}
-            className="flex items-center gap-1.5 px-3 py-2.5 text-[13px] font-medium text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
-          >
-            <Icon icon={hasPlaybook ? "solar:notebook-bookmark-linear" : "solar:bolt-linear"} className="w-4 h-4" />
-            {hasPlaybook ? "View Playbook" : "Generate Playbook"}
           </button>
 
           {/* Spacer */}

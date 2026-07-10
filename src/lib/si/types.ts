@@ -34,11 +34,54 @@ export interface WatchlistAccount {
   employees: string;
   location: string;
   addedAt: string;
+  /** ISO date of the last outreach/contact on this account, or null if none yet. Drives the "untouched watchlist add" message rule. */
+  lastOutreachDate: string | null;
   monitoredSignals: SignalType[];
   signals: SignalEvent[];
   intentScore: number;
   intentDelta?: number;
   intentLabel: "Hot" | "Warm" | "Cold";
+}
+
+// Set during SI onboarding (role/motion step). Drives message-ranking weights
+// in src/lib/si/messageEngine.ts. Not yet captured by the onboarding UI —
+// defaults to "founder_doing_both" until that wiring exists.
+export type Persona = "named_accounts" | "high_volume_outbound" | "founder_doing_both";
+
+export type ActionTag = "MISSING NOTES" | "STALE FOLLOW-UP" | "MAP ITEM OVERDUE" | "BROKEN COMMITMENT";
+
+// Per-account state for the "Actions Needed" list. Feeds the commitment/silence
+// message rules in src/lib/si/messageEngine.ts.
+export interface ActionAccount {
+  id: string;
+  name: string;
+  domain: string;
+  tag: ActionTag;
+  stakeholderName: string;
+  lastMeetingDate: string | null;
+  notesLogged: boolean;
+  lastTouchDate: string | null;
+  lastKnownEvent: string | null;
+  committedActionText: string | null;
+  committedActionDueDate: string | null;
+  internalTaskName: string | null;
+  internalTaskDueDate: string | null;
+  internalTaskOwner: string | null;
+  blockedProcess: string | null;
+  /** Most recent call — feeds the stakeholder-engagement-decay commitment/silence rule. */
+  lastCallDate: string | null;
+  lastCallAttendeeCount: number | null;
+  lastCallActiveStakeholderCount: number | null;
+  /** 1-5, existing dot-rendering value. Not touched by the message-engine work — out of scope. */
+  urgency: number;
+}
+
+/** One outbound sequence run against a segment — feeds the low-reply-rate commitment/silence rule (SDR/BDR). */
+export interface OutboundSequence {
+  id: string;
+  segment: string;
+  sentAt: string;
+  replyCount: number;
 }
 
 export interface ICPConfig {
@@ -62,6 +105,9 @@ export interface ICPAccount {
   location: string;
   icpScore: number;
   isWatched: boolean;
+  /** Feeds the ICP-matched-untouched commitment/silence rule (SDR/BDR). */
+  matchedAt: string;
+  touched: boolean;
 }
 
 export interface Stakeholder {
@@ -192,6 +238,14 @@ export interface AccountDetails {
   competitors?: Array<{ name: string; domain?: string; description: string }>;
 }
 
+export interface PlaybookStage {
+  name: string;
+  status: "completed" | "current" | "upcoming";
+  description: string;
+  /** ISO date; only completed/current stages have one, upcoming stages don't. */
+  date: string | null;
+}
+
 export interface PlaybookListItem {
   id: string;
   accountId: string;
@@ -199,6 +253,8 @@ export interface PlaybookListItem {
   status: "Active" | "Inactive" | "Closed-Won" | "Closed-Lost";
   lastUpdated: string;
   nextAction: string;
+  /** Ordered, per-account deal-stage progression. Length and stage names vary by account. */
+  stages: PlaybookStage[];
 }
 
 export interface OnboardingData {

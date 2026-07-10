@@ -7,14 +7,6 @@ import { SIGNAL_TYPES } from "@/lib/si/constants";
 import { MOCK_ICP_RESULTS } from "@/lib/si/mockData";
 import logoLight from "@/assets/Pristine Data AI Logo.svg";
 
-type SignalDelivery = "platform" | "daily_email" | "weekly_email";
-
-const FREQUENCY_OPTIONS: Array<{ key: SignalDelivery; label: string; icon: string }> = [
-  { key: "platform", label: "Real-time", icon: "solar:bolt-linear" },
-  { key: "daily_email", label: "Daily digest", icon: "solar:letter-linear" },
-  { key: "weekly_email", label: "Weekly digest", icon: "solar:calendar-linear" },
-];
-
 const ACCOUNT_SUGGESTIONS = MOCK_ICP_RESULTS.map((a) => a.companyName);
 
 // ─── Role category helper ────────────────────────────────────────────────────
@@ -340,6 +332,8 @@ function Step1Email({ onSubmit }: Step1Props) {
   const [linkedin, setLinkedin]   = useState("");
   const [showPw, setShowPw]       = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [showOtp, setShowOtp]     = useState(false);
+  const [otp, setOtp]             = useState("");
 
   const emailValid   = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const nameValid    = name.trim().length > 0;
@@ -355,6 +349,10 @@ function Step1Email({ onSubmit }: Step1Props) {
     setSubmitted(true);
     if (!canSubmit) return;
     if (isPersonalEmail(email)) return;
+    if (!showOtp) {
+      setShowOtp(true);
+      return;
+    }
     onSubmit({ email, name: name.trim(), password, linkedin: linkedin.trim() });
   }
 
@@ -373,7 +371,7 @@ function Step1Email({ onSubmit }: Step1Props) {
   const mobileTop = (
     <div className="w-full flex items-center justify-between px-6 py-4">
       <img src={logoLight} alt="Pristine" className="h-6 w-auto" />
-      <OnboardingDots step={1} total={4} />
+      <OnboardingDots step={1} total={3} />
     </div>
   );
 
@@ -381,7 +379,7 @@ function Step1Email({ onSubmit }: Step1Props) {
     <SplitLayout panel={panel} mobileTop={mobileTop}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <OnboardingDots step={1} total={4} />
+          <OnboardingDots step={1} total={3} />
           <h1 className="text-2xl font-semibold text-[#0F0F0F] mt-3">Create your account</h1>
           <p className="text-sm text-[#6B7280]">Start finding pipeline in under 2 minutes</p>
         </div>
@@ -463,12 +461,30 @@ function Step1Email({ onSubmit }: Step1Props) {
           </div>
         </div>
 
+        {/* OTP — appears after Create account is submitted */}
+        {showOtp && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="otp" className="text-sm font-medium text-[#374151]">OTP</label>
+            <input
+              id="otp"
+              type="text"
+              inputMode="numeric"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              placeholder="Enter OTP"
+              autoFocus
+              className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
+            />
+            <p className="text-xs text-[#6B7280]">OTP sent to your email</p>
+          </div>
+        )}
+
         <div className="flex flex-col gap-3 pt-1">
           <button
             type="submit"
             className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Create account
+            {showOtp ? "Verify & continue" : "Create account"}
           </button>
           <p className="text-center text-xs text-[#6B7280]">
             Already have an account?{" "}
@@ -555,39 +571,56 @@ function AnimatedStat({ value, label, suffix = "", decimals = 0 }: StatProps) {
   );
 }
 
-function PulseDots() {
+interface Step2DiscoveryProps {
+  enriched: EnrichedCompany;
+  icp: ICPConfig;
+  onContinue: (role: RoleId, accounts: string[], signals: SignalType[]) => void;
+}
+
+const STEP2_SIGNAL_KEYS: SignalType[] = ["new_funding", "hiring_surge", "tech_change", "job_posting"];
+
+const CONTENT_COVERAGE: Array<{ category: string; status: "Covered" | "Needs attention" }> = [
+  { category: "Product", status: "Covered" },
+  { category: "Marketing", status: "Covered" },
+  { category: "Sales", status: "Needs attention" },
+];
+
+function ContentCoverageCard() {
   return (
-    <div className="flex items-center gap-2">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="w-1.5 h-1.5 rounded-full bg-indigo-400"
-          style={{
-            animation: `pulse 1.4s ease-in-out ${i * 0.22}s infinite`,
-          }}
-        />
-      ))}
-      <style>{`
-        @keyframes pulse {
-          0%, 100% { opacity: 0.3; transform: scale(0.8); }
-          50%       { opacity: 1;   transform: scale(1.2); }
-        }
-      `}</style>
+    <div className="w-full max-w-[280px] flex flex-col gap-2.5">
+      <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3.5 flex flex-col gap-2.5">
+        <span className="text-[10px] font-semibold uppercase tracking-widest text-indigo-300">
+          Content Coverage
+        </span>
+        <div className="flex flex-col gap-2">
+          {CONTENT_COVERAGE.map((row) => (
+            <div key={row.category} className="flex items-center justify-between">
+              <span className="text-sm text-white">{row.category}</span>
+              <span
+                className={`text-xs font-medium ${
+                  row.status === "Covered" ? "text-emerald-400" : "text-amber-400"
+                }`}
+              >
+                {row.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="text-[11px] text-indigo-400 text-center leading-snug">
+        Sales playbooks and pitch decks live behind your login, not your website. Add them anytime to sharpen Co-pilot's prep.
+      </p>
     </div>
   );
 }
 
-interface Step2DiscoveryProps {
-  email: string;
-  enriched: EnrichedCompany;
-  icp: ICPConfig;
-  onContinue: (role: RoleId) => void;
-}
-
-function Step2Discovery({ email, enriched, icp, onContinue }: Step2DiscoveryProps) {
+function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
   const [selectedRole, setSelectedRole] = useState<RoleId | null>(null);
+  const [accounts, setAccounts] = useState<string[]>([]);
+  const [inputValue, setInputValue] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [signals, setSignals] = useState<SignalType[]>(STEP2_SIGNAL_KEYS);
   // TODO: Replace mock stats with real enrichment API response
-  const domain = email.split("@")[1] ?? "";
   const companySummary = [
     enriched.companyName,
     enriched.industry,
@@ -595,8 +628,40 @@ function Step2Discovery({ email, enriched, icp, onContinue }: Step2DiscoveryProp
     enriched.location,
   ].join(", ");
 
+  const suggestions = inputValue.trim()
+    ? ACCOUNT_SUGGESTIONS.filter(
+        (name) =>
+          name.toLowerCase().includes(inputValue.trim().toLowerCase()) &&
+          !accounts.includes(name)
+      ).slice(0, 6)
+    : [];
+
+  function addAccount(name: string) {
+    const trimmed = name.trim();
+    if (!trimmed || accounts.includes(trimmed) || accounts.length >= 20) return;
+    setAccounts((prev) => [...prev, trimmed]);
+    setInputValue("");
+    setShowSuggestions(false);
+  }
+
+  function handleAccountKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    addAccount(inputValue);
+  }
+
+  function removeAccount(name: string) {
+    setAccounts((prev) => prev.filter((a) => a !== name));
+  }
+
+  function toggleSignal(key: SignalType) {
+    setSignals((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  }
+
   const panel = (
-    <div className="flex flex-col items-center gap-8 text-center w-full">
+    <div className="flex flex-col items-center gap-6 text-center w-full">
       <div className="flex flex-col gap-1.5">
         <h2 className="text-[2rem] font-bold text-white leading-tight">
           We did your<br />homework.
@@ -605,22 +670,22 @@ function Step2Discovery({ email, enriched, icp, onContinue }: Step2DiscoveryProp
       </div>
 
       {/* Radar + counters */}
-      <div className="relative flex items-center justify-center w-full" style={{ height: 220 }}>
+      <div className="relative flex items-center justify-center w-full" style={{ height: 170 }}>
         <RadarRings />
         <div className="relative z-10 flex gap-12">
           <AnimatedStat value={847} label="Leads scanned" />
-          <AnimatedStat value={7.4} label="Content IQ" decimals={1} />
+          <AnimatedStat value={31} label="Documents classified" />
         </div>
       </div>
 
-      <PulseDots />
+      <ContentCoverageCard />
     </div>
   );
 
   const mobileTop = (
     <div className="w-full flex items-center justify-around px-6 py-4">
       <AnimatedStat value={847} label="Leads scanned" />
-      <AnimatedStat value={7.4} label="Content IQ" decimals={1} />
+      <AnimatedStat value={31} label="Documents classified" />
     </div>
   );
 
@@ -630,8 +695,8 @@ function Step2Discovery({ email, enriched, icp, onContinue }: Step2DiscoveryProp
       mobileTop={mobileTop}
       panelTagline="We started working before you signed up."
     >
-      <div className="flex flex-col gap-5">
-        <OnboardingDots step={2} total={4} />
+      <div className="flex flex-col gap-6">
+        <OnboardingDots step={2} total={3} />
 
         {/* Status pill */}
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-xs font-medium text-[#166534] self-start">
@@ -692,22 +757,88 @@ function Step2Discovery({ email, enriched, icp, onContinue }: Step2DiscoveryProp
           </div>
         </div>
 
-        {/* Content for personalization */}
-        <div className="rounded-xl border border-[#E5E7EB] p-4 flex flex-col gap-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">
-            Content for personalization
-          </span>
-          <p className="text-sm text-[#6B7280]">
-            Pristine read your website and prepared content your reps can use to personalize outreach.
-          </p>
-          <div className="flex items-center justify-between mt-0.5">
-            <div className="flex items-center gap-1.5">
-              <Icon icon="solar:check-circle-bold" className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
-              <span className="text-xs text-[#6366F1]">{domain}</span>
+        {/* Accounts + Signals container */}
+        <div className="rounded-xl border border-[#E5E7EB] p-4 flex flex-col gap-4">
+          {/* Add Accounts */}
+          <div className="flex flex-col gap-2 relative">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">Add accounts</span>
+              <span className="text-xs text-[#9CA3AF]">{accounts.length}/20</span>
             </div>
-            <button type="button" className="text-xs text-[#9CA3AF] hover:text-[#374151] hover:underline shrink-0" onClick={() => {/* TODO */}}>
-              Add more sources
-            </button>
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => { setInputValue(e.target.value); setShowSuggestions(true); }}
+              onKeyDown={handleAccountKeyDown}
+              onFocus={() => setShowSuggestions(true)}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
+              placeholder='Type a company name — e.g. "Clari"'
+              className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
+            />
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute top-[68px] left-0 right-0 z-10 bg-white border border-[#E5E7EB] rounded-lg shadow-lg overflow-hidden">
+                {suggestions.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => addAccount(name)}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#111827] hover:bg-[#F3F4F6] transition-colors text-left"
+                  >
+                    <Icon icon="solar:buildings-2-bold" className="w-4 h-4 text-[#9CA3AF]" />
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {accounts.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-1">
+                {accounts.map((account) => (
+                  <span
+                    key={account}
+                    className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full bg-[#F3F4F6] text-xs font-medium text-[#374151]"
+                  >
+                    {account}
+                    <button
+                      type="button"
+                      onClick={() => removeAccount(account)}
+                      className="flex items-center justify-center hover:text-[#6B7280] transition-colors"
+                      aria-label={`Remove ${account}`}
+                    >
+                      <Icon icon="solar:close-circle-bold" className="w-3.5 h-3.5 text-[#9CA3AF]" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="h-px bg-[#F3F4F6]" />
+
+          {/* Signals */}
+          <div className="flex flex-col gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">Signals you care about</span>
+            <div className="grid grid-cols-2 gap-2">
+              {STEP2_SIGNAL_KEYS.map((key) => {
+                const checked = signals.includes(key);
+                return (
+                  <label
+                    key={key}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer transition-colors ${
+                      checked ? "border-[#6366F1] bg-[#EEF2FF] text-[#4F46E5]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleSignal(key)}
+                      className="w-3.5 h-3.5 rounded accent-[#6366F1]"
+                    />
+                    <span className="truncate">{SIGNAL_TYPES[key].label}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -745,7 +876,7 @@ function Step2Discovery({ email, enriched, icp, onContinue }: Step2DiscoveryProp
         <div className="flex flex-col gap-2 pt-1">
           <button
             type="button"
-            onClick={() => selectedRole && onContinue(selectedRole)}
+            onClick={() => selectedRole && onContinue(selectedRole, accounts, signals)}
             disabled={!selectedRole}
             className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
@@ -931,215 +1062,15 @@ function Step4Loading({ role, onDone }: Step4Props) {
   );
 }
 
-// ─── Step 3 — Watchlist Domain Entry ─────────────────────────────────────────
-
-interface Step3WatchlistProps {
-  onContinue: (accounts: string[], signals: SignalType[], frequency: SignalDelivery) => void;
-}
-
-function Step3Watchlist({ onContinue }: Step3WatchlistProps) {
-  const [accounts, setAccounts] = useState<string[]>([]);
-  const [inputValue, setInputValue] = useState("");
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [signals, setSignals] = useState<SignalType[]>(
-    Object.keys(SIGNAL_TYPES) as SignalType[]
-  );
-  const [frequency, setFrequency] = useState<SignalDelivery>("platform");
-
-  const suggestions = inputValue.trim()
-    ? ACCOUNT_SUGGESTIONS.filter(
-        (name) =>
-          name.toLowerCase().includes(inputValue.trim().toLowerCase()) &&
-          !accounts.includes(name)
-      ).slice(0, 6)
-    : [];
-
-  function addAccount(name: string) {
-    const trimmed = name.trim();
-    if (!trimmed || accounts.includes(trimmed) || accounts.length >= 20) return;
-    setAccounts((prev) => [...prev, trimmed]);
-    setInputValue("");
-    setShowSuggestions(false);
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    addAccount(inputValue);
-  }
-
-  function removeAccount(name: string) {
-    setAccounts((prev) => prev.filter((a) => a !== name));
-  }
-
-  function toggleSignal(key: SignalType) {
-    setSignals((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
-  }
-
-  const panel = (
-    <div className="flex flex-col items-center gap-6 w-full max-w-[280px]">
-      <div className="flex flex-col gap-1.5 text-center">
-        <h2 className="text-[2rem] font-bold text-white leading-tight">
-          Live signals.<br />Right now.
-        </h2>
-        <p className="text-xs text-indigo-400">Accounts matching your ICP — already moving</p>
-      </div>
-      <FloatingSignalFeed />
-    </div>
-  );
-
-  const mobileTop = (
-    <div className="w-full flex items-center justify-between px-6 py-4">
-      <img src={logoLight} alt="Pristine" className="h-6 w-auto" />
-      <OnboardingDots step={3} total={4} />
-    </div>
-  );
-
-  return (
-    <SplitLayout panel={panel} mobileTop={mobileTop}>
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1">
-          <OnboardingDots step={3} total={4} />
-          <h1 className="text-2xl font-semibold text-[#0F0F0F] mt-3">Add accounts you're already tracking</h1>
-          <p className="text-sm text-[#6B7280]">We'll start watching these for signals immediately. You can add more anytime.</p>
-        </div>
-
-        {/* Add Accounts */}
-        <div className="flex flex-col gap-2 relative">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-[#374151]">Add Accounts</label>
-            <span className="text-xs text-[#9CA3AF]">{accounts.length}/20</span>
-          </div>
-          <input
-            type="text"
-            value={inputValue}
-            onChange={(e) => { setInputValue(e.target.value); setShowSuggestions(true); }}
-            onKeyDown={handleKeyDown}
-            onFocus={() => setShowSuggestions(true)}
-            onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
-            placeholder='Type a company name — e.g. "Clari"'
-            className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
-          />
-          {showSuggestions && suggestions.length > 0 && (
-            <div className="absolute top-[68px] left-0 right-0 z-10 bg-white border border-[#E5E7EB] rounded-lg shadow-lg overflow-hidden">
-              {suggestions.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => addAccount(name)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#111827] hover:bg-[#F3F4F6] transition-colors text-left"
-                >
-                  <Icon icon="solar:buildings-2-bold" className="w-4 h-4 text-[#9CA3AF]" />
-                  {name}
-                </button>
-              ))}
-            </div>
-          )}
-          {accounts.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-1">
-              {accounts.map((account) => (
-                <span
-                  key={account}
-                  className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full bg-[#F3F4F6] text-xs font-medium text-[#374151]"
-                >
-                  {account}
-                  <button
-                    type="button"
-                    onClick={() => removeAccount(account)}
-                    className="flex items-center justify-center hover:text-[#6B7280] transition-colors"
-                    aria-label={`Remove ${account}`}
-                  >
-                    <Icon icon="solar:close-circle-bold" className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Signals */}
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-[#374151]">Signals you care about</label>
-          <div className="grid grid-cols-2 gap-2">
-            {(Object.keys(SIGNAL_TYPES) as SignalType[]).map((key) => {
-              const checked = signals.includes(key);
-              return (
-                <label
-                  key={key}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer transition-colors ${
-                    checked ? "border-[#6366F1] bg-[#EEF2FF] text-[#4F46E5]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleSignal(key)}
-                    className="w-3.5 h-3.5 rounded accent-[#6366F1]"
-                  />
-                  <span className="truncate">{SIGNAL_TYPES[key].label}</span>
-                </label>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Frequency */}
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-[#374151]">How often should we send these?</label>
-          <div className="flex gap-2">
-            {FREQUENCY_OPTIONS.map((opt) => {
-              const active = frequency === opt.key;
-              return (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setFrequency(opt.key)}
-                  className={`flex-1 flex flex-col items-center gap-1.5 py-2.5 rounded-lg border text-xs font-medium transition-colors ${
-                    active ? "border-[#6366F1] bg-[#EEF2FF] text-[#4F46E5]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
-                  }`}
-                >
-                  <Icon icon={opt.icon} className="w-4 h-4" />
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3 pt-1">
-          <button
-            type="button"
-            onClick={() => onContinue(accounts, signals, frequency)}
-            disabled={accounts.length === 0}
-            className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Start watching
-          </button>
-          <p className="text-xs text-[#9CA3AF] text-center mt-2">
-            No accounts yet?{" "}
-            <button type="button" onClick={() => onContinue([], signals, frequency)} className="text-[#6366F1] hover:underline font-medium">
-              Skip this step
-            </button>
-          </p>
-        </div>
-      </div>
-    </SplitLayout>
-  );
-}
-
 // ─── Root Component ───────────────────────────────────────────────────────────
 
-type WizardStep = 1 | 2 | 3 | 4;
+type WizardStep = 1 | 2 | 3;
 
 export default function SIOnboarding() {
   const navigate = useNavigate();
   const setProfile = useUserProfileStore((s) => s.setProfile);
 
   const [step, setStep] = useState<WizardStep>(1);
-  const [email, setEmail] = useState("");
   const [enriched, setEnriched] = useState<EnrichedCompany>({
     companyName: "Your Company",
     industry: "B2B SaaS",
@@ -1147,11 +1078,10 @@ export default function SIOnboarding() {
     location: "San Francisco, CA",
   });
   const [role, setRole] = useState<RoleId>("ae");
-  const [watchedDomains, setWatchedDomains] = useState<string[]>([]);
 
   // ICP silent detection — fires once when loading screen mounts
   useEffect(() => {
-    if (step !== 4) return;
+    if (step !== 3) return;
     const profile = useUserProfileStore.getState().profile;
     if (!profile) return;
     const detectedICP = deriveICPFromCompany(
@@ -1166,7 +1096,6 @@ export default function SIOnboarding() {
 
   function handleStep1(data: Step1Data) {
     const domain = data.email.split("@")[1] ?? "";
-    setEmail(data.email);
     const result = mockEnrichDomain(domain);
     setEnriched(result);
     setProfile({
@@ -1177,12 +1106,14 @@ export default function SIOnboarding() {
     setStep(2);
   }
 
-  function handleStep2Continue(selectedRole: RoleId) {
+  function handleStep2Continue(selectedRole: RoleId, accounts: string[], signals: SignalType[]) {
     setRole(selectedRole);
     setProfile({
       company: enriched.companyName,
       industry: enriched.industry,
       role: selectedRole,
+      watchedDomains: accounts,
+      signalPreferences: signals,
     });
     setStep(3);
   }
@@ -1196,24 +1127,9 @@ export default function SIOnboarding() {
   if (step === 2)
     return (
       <Step2Discovery
-        email={email}
         enriched={enriched}
         icp={discoveryICP}
         onContinue={handleStep2Continue}
-      />
-    );
-  if (step === 3)
-    return (
-      <Step3Watchlist
-        onContinue={(accounts, signals, frequency) => {
-          setWatchedDomains(accounts);
-          setProfile({
-            watchedDomains: accounts,
-            signalPreferences: signals,
-            signalDelivery: frequency,
-          });
-          setStep(4);
-        }}
       />
     );
   return <Step4Loading role={role} onDone={handleDone} />;

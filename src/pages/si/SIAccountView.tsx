@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { MOCK_WATCHLIST_ACCOUNTS, MOCK_PLAYBOOKS, MOCK_ACCOUNT_DETAILS, TIMELINE_TODAY } from "@/lib/si/mockData";
 import { SIGNAL_TYPES } from "@/lib/si/constants";
 import { useUserProfileStore } from "@/lib/si/userProfileStore";
-import type { Stakeholder, AccountMeeting, MutualActionItem, SignalType, PlaybookData } from "@/lib/si/types";
+import type { Stakeholder, AccountMeeting, MutualActionItem, SignalType, PlaybookData, PlaybookVersion } from "@/lib/si/types";
 import { AddStakeholderModal, ROLE_STYLES } from "@/components/si/shared/AddStakeholderModal";
 import { TimelineItem } from "@/components/si/playbook/TimelineItem";
 import { ScheduleMeetingModal } from "@/components/si/playbook/ScheduleMeetingModal";
@@ -164,15 +164,17 @@ function MutualActionPlanCard({ items, onToggle }: { items: MutualActionItem[]; 
 
 // ── page ──────────────────────────────────────────────────────────────────────
 
-const tabs = ["Actions", "Deep Dive", "Intel", "Strategy", "Call Prep"] as const;
+const tabs = ["Actions", "Deep Dive", "Intel", "Strategy", "Call Prep", "Versions"] as const;
 type Tab = typeof tabs[number];
 
 export default function SIAccountView() {
   const { accountId } = useParams<{ accountId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const connectedNotetaker = useUserProfileStore((s) => s.profile?.connectedNotetaker);
   const [imgError, setImgError] = useState(false);
-  const [activeTab, setActiveTab] = useState<Tab>("Actions");
+  const activeTabOverride = (location.state as { activeTabOverride?: Tab } | null)?.activeTabOverride;
+  const [activeTab, setActiveTab] = useState<Tab>(activeTabOverride ?? "Actions");
   const [showAddModal, setShowAddModal] = useState(false);
   const [localStakeholders, setLocalStakeholders] = useState<Stakeholder[]>([]);
   const [showPastEvents, setShowPastEvents] = useState(false);
@@ -186,17 +188,26 @@ export default function SIAccountView() {
 
   const [timeline, setTimeline] = useState<PlaybookData["timeline"] | undefined>(rawPlaybook?.timeline);
   const [actionPlanItems, setActionPlanItems] = useState<MutualActionItem[] | undefined>(details?.mutualActionPlan);
+  const [versions, setVersions] = useState<PlaybookVersion[] | undefined>(rawPlaybook?.versions);
 
   useEffect(() => {
     setTimeline(rawPlaybook?.timeline);
     setActionPlanItems(details?.mutualActionPlan);
+    setVersions(rawPlaybook?.versions);
   }, [accountId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const playbook = rawPlaybook ? { ...rawPlaybook, timeline: timeline ?? rawPlaybook.timeline } : undefined;
 
   function handleGenerate() {
     setIsGenerating(true);
-    setTimeout(() => setIsGenerating(false), 2000);
+    setTimeout(() => {
+      setIsGenerating(false);
+      setVersions((prev) => {
+        const list = prev ?? rawPlaybook?.versions ?? [];
+        const nextVersion = (list[list.length - 1]?.version ?? rawPlaybook?.version ?? 0) + 1;
+        return [...list, { version: nextVersion, generatedAt: new Date().toISOString() }];
+      });
+    }, 2000);
   }
 
   function handleSaveNotes(notes: string) {
@@ -400,10 +411,13 @@ export default function SIAccountView() {
                     </span>
                   )}
                   {details?.playbookVersion && (
-                    <span className="flex items-center gap-1 text-xs text-[--si-text-muted]">
+                    <button
+                      onClick={() => setActiveTab("Versions")}
+                      className="flex items-center gap-1 text-xs text-[--si-text-muted] hover:text-[--si-primary] transition-colors"
+                    >
                       <Icon icon="solar:layers-minimalistic-linear" className="w-3.5 h-3.5" />
                       Playbook v{details.playbookVersion}
-                    </span>
+                    </button>
                   )}
                 </div>
               )}
@@ -533,16 +547,24 @@ export default function SIAccountView() {
                 <div className="px-5 py-4 flex-1">
                   {playbook?.timeline && playbook.timeline.length > 0 ? (
                     (() => {
-                      const sorted = [...playbook.timeline].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+                      const sorted = [...playbook.timeline].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
                       const todayMs = new Date(TIMELINE_TODAY).getTime();
-                      const dividerIndex = sorted.findIndex((item) => new Date(item.date).getTime() > todayMs);
+                      const dividerIndex = sorted.findIndex((item) => new Date(item.date).getTime() <= todayMs);
                       const insertAt = dividerIndex === -1 ? sorted.length : dividerIndex;
-                      const pastItems = sorted.slice(0, insertAt);
-                      const futureItems = sorted.slice(insertAt);
+                      const futureItems = sorted.slice(0, insertAt);
+                      const pastItems = sorted.slice(insertAt);
                       return (
                         <>
+                          {futureItems.length > 0 ? (
+                            futureItems.map((item, i) => (
+                              <TimelineItem key={i} item={item} isLast={i === futureItems.length - 1} />
+                            ))
+                          ) : (
+                            <p className="text-sm text-[--si-text-muted]">No upcoming events.</p>
+                          )}
+
                           {pastItems.length > 0 && (
-                            <div className="mb-2">
+                            <div className="mt-2">
                               <button
                                 onClick={() => setShowPastEvents((v) => !v)}
                                 className="flex items-center gap-1.5 text-xs font-medium text-[--si-text-muted] hover:text-[--si-text-primary] transition-colors mb-2"
@@ -551,25 +573,9 @@ export default function SIAccountView() {
                                 {showPastEvents ? "Hide" : "Show"} {pastItems.length} past event{pastItems.length === 1 ? "" : "s"}
                               </button>
                               {showPastEvents && pastItems.map((item, i) => (
-                                <TimelineItem key={i} item={item} isLast={false} />
+                                <TimelineItem key={i} item={item} isLast={i === pastItems.length - 1} />
                               ))}
                             </div>
-                          )}
-
-                          {pastItems.length > 0 && futureItems.length > 0 && (
-                            <div className="flex items-center gap-2 my-2">
-                              <div className="flex-1 h-px" style={{ backgroundColor: "var(--si-card-border)" }} />
-                              <span className="text-[10px] font-semibold uppercase tracking-widest text-[--si-text-muted]">Today</span>
-                              <div className="flex-1 h-px" style={{ backgroundColor: "var(--si-card-border)" }} />
-                            </div>
-                          )}
-
-                          {futureItems.length > 0 ? (
-                            futureItems.map((item, i) => (
-                              <TimelineItem key={i} item={item} isLast={i === futureItems.length - 1} />
-                            ))
-                          ) : (
-                            <p className="text-sm text-[--si-text-muted]">No upcoming events.</p>
                           )}
                         </>
                       );
@@ -1065,6 +1071,43 @@ export default function SIAccountView() {
 
               </div>
 
+            </div>
+          )}
+
+          {/* ── Versions ── */}
+          {activeTab === "Versions" && (
+            <div className="flex flex-col gap-5">
+              <div className="rounded-[14px] overflow-hidden" style={{ border: "1px solid var(--si-card-border)", backgroundColor: "var(--si-card-bg)" }}>
+                <div className="px-5 py-3.5 flex items-center gap-2" style={{ borderBottom: "1px solid var(--si-card-border)" }}>
+                  <Icon icon="solar:layers-minimalistic-linear" className="w-4 h-4 text-indigo-500" />
+                  <h3 className="text-sm font-semibold text-[--si-text-primary]">Versions</h3>
+                </div>
+                <div className="px-5 py-4 flex flex-col gap-3">
+                  {versions && versions.length > 0 ? (
+                    [...versions]
+                      .sort((a, b) => b.version - a.version)
+                      .map((v) => (
+                        <div
+                          key={v.version}
+                          className="flex items-center justify-between rounded-lg px-4 py-3"
+                          style={{ border: "1px solid var(--si-card-border)" }}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-sm font-semibold text-[--si-text-primary]">v{v.version}</span>
+                            {v.sourceMeeting && (
+                              <span className="text-xs text-[--si-text-muted]">{v.sourceMeeting}</span>
+                            )}
+                          </div>
+                          <span className="text-xs text-[--si-text-muted]">
+                            {new Date(v.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                          </span>
+                        </div>
+                      ))
+                  ) : (
+                    <p className="text-sm text-[--si-text-muted]">No previous versions yet — versions are created each time the playbook is regenerated.</p>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 

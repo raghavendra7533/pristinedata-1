@@ -309,19 +309,14 @@ export default function SIWatchlist() {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {filteredAccounts.map((account) => {
-                const hasPlaybook = !!MOCK_PLAYBOOKS[account.id];
-                return (
-                  <AccountWatchCard
-                    key={account.id}
-                    account={account}
-                    hasPlaybook={hasPlaybook}
-                    onViewAccount={() => navigate(`/si/accounts/${account.id}`)}
-                    onViewPlaybook={() => navigate(`/si/accounts/${account.id}`)}
-                    onRemove={() => handleRemove(account.id)}
-                  />
-                );
-              })}
+              {filteredAccounts.map((account) => (
+                <AccountWatchCard
+                  key={account.id}
+                  account={account}
+                  onViewAccount={() => navigate(`/si/accounts/${account.id}`)}
+                  onRemove={() => handleRemove(account.id)}
+                />
+              ))}
             </div>
           )}
         </>
