@@ -386,8 +386,8 @@ export default function SIDashboard() {
             width: "100%",
             borderRadius: 14,
             padding: "24px 28px",
-            background: "linear-gradient(135deg, #080D1A 0%, #0F0A2E 50%, #111827 100%)",
-            border: "1px solid rgba(99,102,241,0.18)",
+            background: "var(--si-hero-gradient)",
+            border: "1px solid rgba(147,51,234,0.25)",
             boxShadow: "0 0 40px rgba(99,102,241,0.08), inset 0 1px 0 rgba(255,255,255,0.04)",
             position: "relative",
             display: "flex",
@@ -400,7 +400,7 @@ export default function SIDashboard() {
           <div style={{
             position: "absolute", top: 0, right: 0, bottom: 0,
             width: 220, borderRadius: "0 14px 14px 0",
-            background: "radial-gradient(ellipse at top right, rgba(99,102,241,0.12) 0%, transparent 65%)",
+            background: "radial-gradient(ellipse at top right, rgba(196,181,253,0.18) 0%, transparent 65%)",
             pointerEvents: "none", zIndex: 0,
           }} />
 
@@ -450,11 +450,11 @@ export default function SIDashboard() {
               gap: 6,
               padding: "8px 16px",
               borderRadius: 999,
-              background: "linear-gradient(135deg, #6366F1, #818CF8)",
+              background: "#111827",
               color: "#fff",
               fontSize: 12,
               fontWeight: 700,
-              border: "none",
+              border: "1px solid rgba(255,255,255,0.14)",
               cursor: "pointer",
               letterSpacing: "0.01em",
               whiteSpace: "nowrap",
