@@ -175,25 +175,25 @@ interface SplitLayoutProps {
 
 function SplitLayout({ children, panel, panelTagline = "Your pipeline, before you ask.", mobileTop }: SplitLayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div className="h-screen flex flex-col md:flex-row overflow-hidden">
 
       {/* Mobile brand strip */}
       {mobileTop && (
-        <div className="flex md:hidden" style={{ background: "#1E1B4B" }}>
+        <div className="flex md:hidden shrink-0" style={{ background: "#1E1B4B" }}>
           {mobileTop}
         </div>
       )}
 
-      {/* Left — content */}
-      <div className="flex-1 bg-white flex items-center justify-center px-6 py-10 md:py-0 order-first md:order-first">
+      {/* Left — content (independently scrollable) */}
+      <div className="flex-1 bg-white flex items-center justify-center px-6 py-10 md:py-10 order-first md:order-first overflow-y-auto min-h-0">
         <div className="w-full max-w-md">
           {children}
         </div>
       </div>
 
-      {/* Right — brand panel */}
+      {/* Right — brand panel (fixed, does not scroll) */}
       <div
-        className="hidden md:flex md:w-[46%] flex-col justify-between px-12 py-10 relative overflow-hidden"
+        className="hidden md:flex md:w-[46%] md:h-full flex-col justify-between px-12 py-10 relative overflow-hidden shrink-0"
         style={{ background: "#1E1B4B" }}
       >
         <div aria-hidden className="pointer-events-none absolute inset-0" style={DOT_GRID} />
