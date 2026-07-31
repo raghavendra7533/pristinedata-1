@@ -328,8 +328,8 @@ All colors MUST be HSL.
   --si-sidebar-border: #6C4197;
   --si-sidebar-text: #D8C7E8;
   --si-sidebar-text-hover: #FFFFFF;
-  --si-sidebar-active-bg: rgba(239, 138, 70, 0.18);
-  --si-sidebar-active-text: #EF8A46;
+  --si-sidebar-active-bg: rgba(255, 255, 255, 0.16);
+  --si-sidebar-active-text: #FFFFFF;
   --si-sidebar-section-label: #A88FC4;
 
   --si-bg: #F4F5F7;
