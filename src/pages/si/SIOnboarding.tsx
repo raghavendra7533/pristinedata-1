@@ -661,42 +661,18 @@ interface Step2DiscoveryProps {
   ) => void;
 }
 
-const STEP2_SIGNAL_KEYS: SignalType[] = ["new_funding", "hiring_surge", "tech_change", "job_posting"];
-
-const CONTENT_COVERAGE: Array<{ category: string; status: "Covered" | "Needs attention" }> = [
-  { category: "Product", status: "Covered" },
-  { category: "Marketing", status: "Covered" },
-  { category: "Sales", status: "Needs attention" },
+const STEP2_SIGNAL_KEYS: SignalType[] = [
+  "new_funding",
+  "hiring_surge",
+  "tech_change",
+  "job_posting",
+  "funding",
+  "leadership_change",
+  "technology_adoption",
+  "expansion",
+  "partnership",
+  "intent_surge",
 ];
-
-function ContentCoverageCard() {
-  return (
-    <div className="w-full max-w-[280px] flex flex-col gap-2.5">
-      <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3.5 flex flex-col gap-2.5">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-indigo-300">
-          Content Coverage
-        </span>
-        <div className="flex flex-col gap-2">
-          {CONTENT_COVERAGE.map((row) => (
-            <div key={row.category} className="flex items-center justify-between">
-              <span className="text-sm text-white">{row.category}</span>
-              <span
-                className={`text-xs font-medium ${
-                  row.status === "Covered" ? "text-emerald-400" : "text-amber-400"
-                }`}
-              >
-                {row.status}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <p className="text-[11px] text-indigo-400 text-center leading-snug">
-        Sales playbooks and pitch decks live behind your login, not your website. Add them anytime to sharpen Co-pilot's prep.
-      </p>
-    </div>
-  );
-}
 
 // Shared right-panel content for Step 2 (Your Profile) and Step 3 (Workspace) —
 // same "we did the work already" framing, different stat value.
@@ -713,8 +689,6 @@ function DiscoveryPanel({ statValue }: { statValue: number }) {
       <div className="relative flex items-center justify-center w-full" style={{ height: 120 }}>
         <AnimatedStat value={statValue} label="Leads scanned" />
       </div>
-
-      <ContentCoverageCard />
     </div>
   );
 }
