@@ -698,6 +698,35 @@ function ContentCoverageCard() {
   );
 }
 
+// Shared right-panel content for Step 2 (Your Profile) and Step 3 (Workspace) —
+// same "we did the work already" framing, different stat value.
+function DiscoveryPanel({ statValue }: { statValue: number }) {
+  return (
+    <div className="flex flex-col items-center gap-6 text-center w-full">
+      <div className="flex flex-col gap-1.5">
+        <h2 className="text-[2rem] font-bold text-white leading-tight">
+          We did your<br />homework.
+        </h2>
+        <p className="text-xs text-indigo-400">Before you clicked anything.</p>
+      </div>
+
+      <div className="relative flex items-center justify-center w-full" style={{ height: 120 }}>
+        <AnimatedStat value={statValue} label="Leads scanned" />
+      </div>
+
+      <ContentCoverageCard />
+    </div>
+  );
+}
+
+function DiscoveryMobileStat({ statValue }: { statValue: number }) {
+  return (
+    <div className="w-full flex items-center justify-center px-6 py-4">
+      <AnimatedStat value={statValue} label="Leads scanned" />
+    </div>
+  );
+}
+
 function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
   const [selectedRole, setSelectedRole] = useState<RoleId | null>(null);
   const [accounts, setAccounts] = useState<string[]>([]);
@@ -746,29 +775,8 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
     );
   }
 
-  const panel = (
-    <div className="flex flex-col items-center gap-6 text-center w-full">
-      <div className="flex flex-col gap-1.5">
-        <h2 className="text-[2rem] font-bold text-white leading-tight">
-          We did your<br />homework.
-        </h2>
-        <p className="text-xs text-indigo-400">Before you clicked anything.</p>
-      </div>
-
-      {/* Counter */}
-      <div className="relative flex items-center justify-center w-full" style={{ height: 120 }}>
-        <AnimatedStat value={30234} label="Leads scanned" />
-      </div>
-
-      <ContentCoverageCard />
-    </div>
-  );
-
-  const mobileTop = (
-    <div className="w-full flex items-center justify-center px-6 py-4">
-      <AnimatedStat value={30234} label="Leads scanned" />
-    </div>
-  );
+  const panel = <DiscoveryPanel statValue={30234} />;
+  const mobileTop = <DiscoveryMobileStat statValue={30234} />;
 
   return (
     <SplitLayout
@@ -998,7 +1006,277 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
   );
 }
 
-// ─── Step 3 — Loading Screen ──────────────────────────────────────────────────
+// ─── Step 3 — Workspace (channels + preferences) ─────────────────────────────
+
+type ChannelId = "slack" | "whatsapp" | "teams";
+type ChannelStatus = "idle" | "configuring" | "connected";
+
+interface ChannelMeta {
+  id: ChannelId;
+  name: string;
+  icon: string;
+  idLabel: string;
+  idPlaceholder: string;
+  tip: string;
+}
+
+const CHANNELS: ChannelMeta[] = [
+  {
+    id: "slack",
+    name: "Slack",
+    icon: "logos:slack-icon",
+    idLabel: "Slack Channel ID",
+    idPlaceholder: "e.g. C0BAQ87HQTS",
+    tip: "In Slack, right-click any channel → View channel details → copy the Channel ID at the bottom.",
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp",
+    icon: "logos:whatsapp-icon",
+    idLabel: "WhatsApp Business number",
+    idPlaceholder: "e.g. +1 415 555 0100",
+    tip: "Use the WhatsApp Business number signal alerts should be sent from.",
+  },
+  {
+    id: "teams",
+    name: "Teams",
+    icon: "logos:microsoft-teams",
+    idLabel: "Teams Channel ID",
+    idPlaceholder: "e.g. 19:abc123@thread.tacv2",
+    tip: "In Teams, open the channel → ⋯ → Get link to channel → copy the ID from the link.",
+  },
+];
+
+const POLL_FREQUENCY_OPTIONS = ["Real-time", "Hourly", "Daily", "Weekly"];
+const SIGNAL_INTENSITY_OPTIONS = ["Focused", "Balanced", "Broad"];
+const DELIVERY_MODE_OPTIONS = ["Immediate", "Batched"];
+const DIGEST_FREQUENCY_OPTIONS = ["Off", "Daily", "Weekly"];
+
+interface WorkspaceSignalType {
+  id: string;
+  label: string;
+  description: string;
+}
+
+const WORKSPACE_SIGNAL_TYPES: WorkspaceSignalType[] = [
+  { id: "hiring_headcount", label: "Hiring & headcount", description: "New jobs, hiring surges, layoffs, team growth" },
+  { id: "company_news", label: "Company news", description: "Product launches, partnerships, press coverage" },
+  { id: "funding_investment", label: "Funding & investment", description: "Funding rounds, investors, valuation news" },
+  { id: "leadership_changes", label: "Leadership & exec changes", description: "CEO, CTO, or leadership moves" },
+  { id: "website_careers", label: "Website & careers changes", description: "Meaningful changes on careers or company site" },
+  { id: "buyer_intent", label: "Buyer intent", description: "Bombora intent surges and topic matches from news, hiring, and web research" },
+];
+
+function FieldSelect({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="text-sm font-medium text-[#374151]">{label}</label>
+      <div className="relative">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full appearance-none border border-[#E5E7EB] rounded-lg px-3 py-2.5 pr-9 text-sm text-[#111827] bg-white focus:outline-none focus:border-[#6366F1] transition-colors"
+        >
+          {options.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+        </select>
+        <Icon icon="solar:alt-arrow-down-linear" className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9CA3AF] pointer-events-none" />
+      </div>
+    </div>
+  );
+}
+
+export interface WorkspaceStepData {
+  connectedChannels: Partial<Record<ChannelId, string>>;
+  pollFrequency: string;
+  signalIntensity: string;
+  deliveryMode: string;
+  digestFrequency: string;
+  monitoredSignalIds: string[];
+}
+
+interface Step3WorkspaceProps {
+  onContinue: (data: WorkspaceStepData) => void;
+}
+
+function Step3Workspace({ onContinue }: Step3WorkspaceProps) {
+  const [status, setStatus] = useState<Record<ChannelId, ChannelStatus>>({ slack: "idle", whatsapp: "idle", teams: "idle" });
+  const [channelValues, setChannelValues] = useState<Record<ChannelId, string>>({ slack: "", whatsapp: "", teams: "" });
+  const [openChannel, setOpenChannel] = useState<ChannelId | null>(null);
+  const [pollFrequency, setPollFrequency] = useState("Daily");
+  const [signalIntensity, setSignalIntensity] = useState("Balanced");
+  const [deliveryMode, setDeliveryMode] = useState("Immediate");
+  const [digestFrequency, setDigestFrequency] = useState("Daily");
+  const [monitoredSignalIds, setMonitoredSignalIds] = useState<string[]>(WORKSPACE_SIGNAL_TYPES.map((s) => s.id));
+
+  function startConfiguring(id: ChannelId) {
+    if (status[id] === "connected") return;
+    setOpenChannel(id);
+    setStatus((prev) => ({ ...prev, [id]: "configuring" }));
+  }
+
+  function connectChannel(id: ChannelId) {
+    const value = channelValues[id].trim();
+    if (!value) return;
+    setStatus((prev) => ({ ...prev, [id]: "connected" }));
+    setOpenChannel(null);
+  }
+
+  function toggleSignal(id: string) {
+    setMonitoredSignalIds((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
+  }
+
+  function handleContinue() {
+    const connectedChannels: Partial<Record<ChannelId, string>> = {};
+    CHANNELS.forEach((c) => {
+      if (status[c.id] === "connected") connectedChannels[c.id] = channelValues[c.id].trim();
+    });
+    onContinue({ connectedChannels, pollFrequency, signalIntensity, deliveryMode, digestFrequency, monitoredSignalIds });
+  }
+
+  const openMeta = openChannel ? CHANNELS.find((c) => c.id === openChannel) : null;
+
+  return (
+    <SplitLayout
+      panel={<DiscoveryPanel statValue={24071} />}
+      mobileTop={<DiscoveryMobileStat statValue={24071} />}
+      panelTagline="We started working before you signed up."
+    >
+      <div className="flex flex-col gap-6">
+        <StepIndicator step={3} />
+
+        <h1 className="text-2xl font-semibold text-[#0F0F0F] -mt-1">
+          Set up your workspace
+        </h1>
+
+        {/* Connect your channels */}
+        <div className="flex flex-col gap-2">
+          <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">
+            <Icon icon="solar:link-linear" className="w-3 h-3" />
+            Connect your channels
+          </span>
+          <div className="grid grid-cols-3 gap-2">
+            {CHANNELS.map((c) => {
+              const s = status[c.id];
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => startConfiguring(c.id)}
+                  className={`flex flex-col items-center gap-2 rounded-xl border-2 px-2 py-4 text-center transition-all ${
+                    openChannel === c.id ? "border-[#6366F1]" : "border-[#E5E7EB] hover:border-[#A5B4FC]"
+                  }`}
+                >
+                  <span className="w-10 h-10 rounded-xl bg-white border border-[#F3F4F6] flex items-center justify-center shadow-sm">
+                    <Icon icon={c.icon} className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#111827]">{c.name}</p>
+                    {s === "connected" ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#22C55E]">
+                        <Icon icon="solar:check-circle-bold" className="w-3 h-3" />
+                        Connected
+                      </span>
+                    ) : s === "configuring" ? (
+                      <span className="text-xs font-medium text-[#22C55E]">Configuring</span>
+                    ) : (
+                      <span className="text-xs font-medium text-[#6366F1]">Connect →</span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Inline configure panel */}
+          {openMeta && (
+            <div className="rounded-xl border border-[#E0E7FF] bg-[#F5F3FF] p-4 flex flex-col gap-3 mt-1">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-lg bg-white border border-[#F3F4F6] flex items-center justify-center shrink-0">
+                  <Icon icon={openMeta.icon} className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#111827]">{openMeta.idLabel}</p>
+                  <p className="text-xs text-[#6B7280]">Signal alerts will be posted to this channel</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={channelValues[openMeta.id]}
+                  onChange={(e) => setChannelValues((prev) => ({ ...prev, [openMeta.id]: e.target.value }))}
+                  placeholder={openMeta.idPlaceholder}
+                  className="flex-1 border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors bg-white font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => connectChannel(openMeta.id)}
+                  className="shrink-0 rounded-lg bg-[#111827] text-white px-4 py-2.5 text-sm font-semibold hover:bg-[#1F2937] transition-colors"
+                >
+                  Connect
+                </button>
+              </div>
+              <p className="flex items-start gap-1.5 text-xs text-[#6B7280]">
+                <Icon icon="solar:clock-circle-linear" className="w-3.5 h-3.5 mt-px shrink-0" />
+                {openMeta.tip}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Preferences */}
+        <FieldSelect label="Poll frequency" value={pollFrequency} options={POLL_FREQUENCY_OPTIONS} onChange={setPollFrequency} />
+        <FieldSelect label="Signal intensity" value={signalIntensity} options={SIGNAL_INTENSITY_OPTIONS} onChange={setSignalIntensity} />
+        <FieldSelect label="Delivery mode" value={deliveryMode} options={DELIVERY_MODE_OPTIONS} onChange={setDeliveryMode} />
+        <FieldSelect label="Digest frequency" value={digestFrequency} options={DIGEST_FREQUENCY_OPTIONS} onChange={setDigestFrequency} />
+
+        {/* Signal types to monitor */}
+        <div className="flex flex-col gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">Signal types to monitor</span>
+          <div className="grid grid-cols-2 gap-2">
+            {WORKSPACE_SIGNAL_TYPES.map((sig) => {
+              const checked = monitoredSignalIds.includes(sig.id);
+              return (
+                <label
+                  key={sig.id}
+                  className={`flex items-start gap-2 px-3 py-2.5 rounded-lg border text-left cursor-pointer transition-colors ${
+                    checked ? "border-[#6366F1] bg-[#EEF2FF]" : "border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleSignal(sig.id)}
+                    className="w-3.5 h-3.5 mt-0.5 rounded accent-[#6366F1] shrink-0"
+                  />
+                  <span className="flex flex-col min-w-0">
+                    <span className={`text-sm font-semibold ${checked ? "text-[#4338CA]" : "text-[#111827]"}`}>{sig.label}</span>
+                    <span className="text-xs text-[#9CA3AF] leading-snug">{sig.description}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* CTA */}
+        <div className="flex flex-col gap-2 pt-1">
+          <button
+            type="button"
+            onClick={handleContinue}
+            className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors"
+          >
+            Continue
+          </button>
+          <p className="text-center text-xs text-[#9CA3AF]">
+            You can edit all of this later in your settings.
+          </p>
+        </div>
+      </div>
+    </SplitLayout>
+  );
+}
+
+// ─── Step 4 — Loading Screen ──────────────────────────────────────────────────
 
 const FINAL_MESSAGES = [
   "Reading your website...",
@@ -1010,7 +1288,45 @@ const FINAL_MESSAGES = [
 
 interface Step4Props {
   role: RoleId;
+  workspaceName: string;
   onDone: () => void;
+}
+
+const COVERAGE_DOCS = ["Product Features", "Solution Overview", "Customer Success Stories", "Thought Leadership"];
+const COVERAGE_DOC_STYLES = [
+  "bg-amber-50 text-amber-700",
+  "bg-amber-50 text-amber-700",
+  "bg-rose-50 text-rose-700",
+  "bg-rose-50 text-rose-700",
+];
+
+function CoveragePreviewCard({ workspaceName }: { workspaceName: string }) {
+  return (
+    <div className="w-full rounded-xl border border-[#E5E7EB] bg-white p-4 flex flex-col gap-3 text-left">
+      <div className="flex items-start gap-2.5">
+        <Icon icon="solar:document-text-linear" className="w-4 h-4 text-[#6B7280] mt-0.5 shrink-0" />
+        <div>
+          <p className="text-sm font-semibold text-[#111827]">Coverage preview</p>
+          <p className="text-xs text-[#6B7280] mt-0.5">
+            4 documents may have limited public data — generation continues in the background
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        {COVERAGE_DOCS.map((doc, i) => (
+          <span
+            key={doc}
+            className={`inline-flex w-fit items-center px-2.5 py-1 rounded-full text-xs font-medium ${COVERAGE_DOC_STYLES[i]}`}
+          >
+            {workspaceName} {doc}
+          </span>
+        ))}
+      </div>
+      <p className="text-xs text-[#9CA3AF]">
+        Track live progress in <span className="font-semibold text-[#374151]">Content IQ</span> after you enter.
+      </p>
+    </div>
+  );
 }
 
 // ─── Confetti ─────────────────────────────────────────────────────────────────
@@ -1065,7 +1381,7 @@ function ConfettiBurst({ show }: { show: boolean }) {
 
 // ─── Step 4 Loading ───────────────────────────────────────────────────────────
 
-function Step4Loading({ role, onDone }: Step4Props) {
+function Step4Loading({ role, workspaceName, onDone }: Step4Props) {
   const [msgIndex, setMsgIndex] = useState(0);
   const [textVisible, setTextVisible] = useState(true);
   const [complete, setComplete] = useState(false);
@@ -1100,7 +1416,7 @@ function Step4Loading({ role, onDone }: Step4Props) {
       <ConfettiBurst show={showButton} />
 
       <div className="min-h-screen bg-[#F8F8FA] flex flex-col items-center justify-center px-6">
-        <div className="flex flex-col items-center gap-10 w-full max-w-sm text-center">
+        <div className="flex flex-col items-center gap-10 w-full max-w-md text-center">
 
           {/* Icon — hero, no box, glow via shadow */}
           <div
@@ -1135,10 +1451,16 @@ function Step4Loading({ role, onDone }: Step4Props) {
             </p>
             {isReady && (
               <p className="text-sm text-[#6B7280] transition-all duration-500 opacity-100">
-                Everything is set up and ready for you.
+                Everything is set up and ready for <span className="font-semibold text-[#374151]">{workspaceName}</span>
               </p>
             )}
           </div>
+
+          {isReady && (
+            <div className={`w-full transition-all duration-500 ${showButton ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}>
+              <CoveragePreviewCard workspaceName={workspaceName} />
+            </div>
+          )}
 
           {/* Thin progress track */}
           {!isReady && (
@@ -1156,9 +1478,10 @@ function Step4Loading({ role, onDone }: Step4Props) {
               <button
                 type="button"
                 onClick={onDone}
-                className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3.5 text-sm font-semibold hover:bg-[#4F46E5] transition-colors duration-200 shadow-lg shadow-indigo-200"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111827] text-white px-6 py-3.5 text-sm font-semibold hover:bg-[#1F2937] transition-colors duration-200 shadow-lg shadow-indigo-200"
               >
                 Enter your workspace
+                <Icon icon="solar:arrow-right-linear" className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -1171,7 +1494,7 @@ function Step4Loading({ role, onDone }: Step4Props) {
 
 // ─── Root Component ───────────────────────────────────────────────────────────
 
-type WizardStep = 1 | 2 | 3;
+type WizardStep = 1 | 2 | 3 | 4;
 
 export default function SIOnboarding() {
   const navigate = useNavigate();
@@ -1185,10 +1508,11 @@ export default function SIOnboarding() {
     location: "San Francisco, CA",
   });
   const [role, setRole] = useState<RoleId>("ae");
+  const [workspaceName, setWorkspaceName] = useState("Your Company");
 
   // ICP silent detection — fires once when loading screen mounts
   useEffect(() => {
-    if (step !== 3) return;
+    if (step !== 4) return;
     const profile = useUserProfileStore.getState().profile;
     if (!profile) return;
     const detectedICP = deriveICPFromCompany(
@@ -1217,20 +1541,34 @@ export default function SIOnboarding() {
     selectedRole: RoleId,
     accounts: string[],
     signals: SignalType[],
-    workspaceName: string,
+    workspaceNameInput: string,
     defaultWatchContext: string
   ) {
     setRole(selectedRole);
+    const finalWorkspaceName = workspaceNameInput || enriched.companyName;
+    setWorkspaceName(finalWorkspaceName);
     setProfile({
       company: enriched.companyName,
       industry: enriched.industry,
       role: selectedRole,
       watchedDomains: accounts,
       signalPreferences: signals,
-      ...(workspaceName ? { workspaceName } : {}),
+      workspaceName: finalWorkspaceName,
       ...(defaultWatchContext ? { defaultWatchContext } : {}),
     });
     setStep(3);
+  }
+
+  function handleStep3Continue(data: WorkspaceStepData) {
+    setProfile({
+      connectedChannels: data.connectedChannels,
+      pollFrequency: data.pollFrequency,
+      signalIntensity: data.signalIntensity,
+      deliveryMode: data.deliveryMode,
+      digestFrequency: data.digestFrequency,
+      monitoredSignalIds: data.monitoredSignalIds,
+    });
+    setStep(4);
   }
 
   function handleDone() {
@@ -1247,5 +1585,6 @@ export default function SIOnboarding() {
         onContinue={handleStep2Continue}
       />
     );
-  return <Step4Loading role={role} onDone={handleDone} />;
+  if (step === 3) return <Step3Workspace onContinue={handleStep3Continue} />;
+  return <Step4Loading role={role} workspaceName={workspaceName} onDone={handleDone} />;
 }

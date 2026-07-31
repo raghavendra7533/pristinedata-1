@@ -16,6 +16,12 @@ interface UserProfile {
   connectedNotetaker?: string | null;
   workspaceName?: string;
   defaultWatchContext?: string;
+  connectedChannels?: Partial<Record<"slack" | "whatsapp" | "teams", string>>;
+  pollFrequency?: string;
+  signalIntensity?: string;
+  deliveryMode?: string;
+  digestFrequency?: string;
+  monitoredSignalIds?: string[];
   // Not yet captured by onboarding UI (out of scope for this task) — defaults
   // to founder_doing_both, which is the safe "no persona weighting" behavior.
   persona: Persona;
