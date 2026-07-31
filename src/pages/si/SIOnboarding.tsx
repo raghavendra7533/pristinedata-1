@@ -130,7 +130,7 @@ function StepIndicator({ step }: { step: number }) {
               <div
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
                   isComplete || isCurrent
-                    ? "bg-[#6366F1] text-white"
+                    ? "bg-[#EF8A46] text-white"
                     : "bg-white border-2 border-[#E5E7EB] text-[#9CA3AF]"
                 }`}
               >
@@ -147,7 +147,7 @@ function StepIndicator({ step }: { step: number }) {
             {n < STEP_LABELS.length && (
               <div
                 className={`flex-1 h-px mx-2 mb-4 transition-colors ${
-                  isComplete ? "bg-[#6366F1]" : "bg-[#E5E7EB]"
+                  isComplete ? "bg-[#EF8A46]" : "bg-[#E5E7EB]"
                 }`}
               />
             )}
@@ -159,10 +159,10 @@ function StepIndicator({ step }: { step: number }) {
 }
 
 // ─── Split Layout ─────────────────────────────────────────────────────────────
-// Left = white content panel. Right = dark indigo brand panel.
+// Left = white content panel. Right = solid dark brand panel.
 
 const DOT_GRID: React.CSSProperties = {
-  backgroundImage: "radial-gradient(circle, rgba(165,180,252,0.13) 1px, transparent 1px)",
+  backgroundImage: "radial-gradient(circle, rgba(224,190,232,0.13) 1px, transparent 1px)",
   backgroundSize: "28px 28px",
 };
 
@@ -179,7 +179,7 @@ function SplitLayout({ children, panel, panelTagline = "Your pipeline, before yo
 
       {/* Mobile brand strip */}
       {mobileTop && (
-        <div className="flex md:hidden shrink-0" style={{ background: "#1E1B4B" }}>
+        <div className="flex md:hidden shrink-0" style={{ background: "#5D3288" }}>
           {mobileTop}
         </div>
       )}
@@ -200,7 +200,7 @@ function SplitLayout({ children, panel, panelTagline = "Your pipeline, before yo
       {/* Right — brand panel (fixed, does not scroll) */}
       <div
         className="hidden md:flex md:w-[46%] md:h-full flex-col justify-between px-12 py-10 relative overflow-hidden shrink-0"
-        style={{ background: "#1E1B4B" }}
+        style={{ background: "#5D3288" }}
       >
         <div aria-hidden className="pointer-events-none absolute inset-0" style={DOT_GRID} />
 
@@ -213,7 +213,7 @@ function SplitLayout({ children, panel, panelTagline = "Your pipeline, before yo
         </div>
 
         {/* Tagline */}
-        <p className="relative z-10 text-xs text-indigo-400 text-center">
+        <p className="relative z-10 text-xs text-[#C99BDD] text-center">
           {panelTagline}
         </p>
       </div>
@@ -276,9 +276,9 @@ function FloatingSignalFeed() {
       style={{ height: VISIBLE_CARDS * SLOT - CARD_GAP }}
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-4 z-10"
-        style={{ background: "linear-gradient(to bottom, rgba(30,27,75,0.5), transparent)" }} />
+        style={{ background: "linear-gradient(to bottom, rgba(93,50,136,0.5), transparent)" }} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 z-10"
-        style={{ background: "linear-gradient(to top, rgba(30,27,75,0.5), transparent)" }} />
+        style={{ background: "linear-gradient(to top, rgba(93,50,136,0.5), transparent)" }} />
       <style>{`
         @keyframes ticker {
           0%   { transform: translateY(0); }
@@ -318,9 +318,9 @@ function FloatingSignalFeed() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-white truncate">{s.name}</p>
-              <p className="text-[11px] text-indigo-300 truncate">{s.signal}</p>
+              <p className="text-[11px] text-[#E0BEE8] truncate">{s.signal}</p>
             </div>
-            <Icon icon={s.icon} className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <Icon icon={s.icon} className="w-3.5 h-3.5 text-[#C99BDD] shrink-0" />
           </div>
         ))}
       </div>
@@ -365,7 +365,7 @@ function OtpBoxes({ value, onChange }: OtpBoxesProps) {
           autoFocus={i === 0}
           onChange={(e) => setDigit(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
-          className="w-11 h-12 text-center text-lg font-semibold border border-[#E5E7EB] rounded-lg text-[#111827] focus:outline-none focus:border-[#6366F1] transition-colors"
+          className="w-11 h-12 text-center text-lg font-semibold border border-[#E5E7EB] rounded-lg text-[#111827] focus:outline-none focus:border-[#EF8A46] transition-colors"
         />
       ))}
     </div>
@@ -422,7 +422,7 @@ function Step1Email({ onSubmit }: Step1Props) {
         <h2 className="text-[2rem] font-bold text-white leading-tight">
           Live signals.<br />Right now.
         </h2>
-        <p className="text-xs text-indigo-300">Accounts matching your ICP — already moving</p>
+        <p className="text-xs text-[#E0BEE8]">Accounts matching your ICP — already moving</p>
       </div>
       <FloatingSignalFeed />
     </div>
@@ -456,7 +456,7 @@ function Step1Email({ onSubmit }: Step1Props) {
             placeholder="you@company.com"
             autoFocus={!showOtp}
             className={`border rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
-              emailError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
+              emailError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#EF8A46]"
             }`}
           />
           {emailError && <p className="text-xs text-red-500">{emailError}</p>}
@@ -474,7 +474,7 @@ function Step1Email({ onSubmit }: Step1Props) {
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="Alex"
               className={`border rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
-                nameError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
+                nameError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#EF8A46]"
               }`}
             />
           </div>
@@ -488,7 +488,7 @@ function Step1Email({ onSubmit }: Step1Props) {
               onChange={(e) => setLastName(e.target.value)}
               placeholder="Smith"
               className={`border rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
-                nameError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
+                nameError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#EF8A46]"
               }`}
             />
           </div>
@@ -510,7 +510,7 @@ function Step1Email({ onSubmit }: Step1Props) {
               disabled={showOtp}
               onChange={(e) => setLinkedin(e.target.value)}
               placeholder="linkedin.com/in/yourname"
-              className="w-full border border-[#E5E7EB] rounded-lg pl-9 pr-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280]"
+              className="w-full border border-[#E5E7EB] rounded-lg pl-9 pr-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#EF8A46] transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280]"
             />
           </div>
         </div>
@@ -527,7 +527,7 @@ function Step1Email({ onSubmit }: Step1Props) {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 8 characters"
               className={`w-full border rounded-lg px-3 py-2.5 pr-10 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
-                passwordError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
+                passwordError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#EF8A46]"
               }`}
             />
             <button
@@ -551,11 +551,11 @@ function Step1Email({ onSubmit }: Step1Props) {
             </p>
             <OtpBoxes value={otp} onChange={setOtp} />
             <p className="text-xs text-[#6B7280]">
-              <button type="button" onClick={handleResend} className="text-[#6366F1] font-medium hover:underline">
+              <button type="button" onClick={handleResend} className="text-[#EF8A46] font-medium hover:underline">
                 {justResent ? "Code resent!" : "Resend code"}
               </button>
               {" · "}
-              <button type="button" onClick={handleUseDifferentEmail} className="text-[#6366F1] font-medium hover:underline">
+              <button type="button" onClick={handleUseDifferentEmail} className="text-[#EF8A46] font-medium hover:underline">
                 Use a different email
               </button>
             </p>
@@ -566,13 +566,13 @@ function Step1Email({ onSubmit }: Step1Props) {
           <button
             type="submit"
             disabled={showOtp && !otpComplete}
-            className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full rounded-full bg-[#EF8A46] text-white px-6 py-3 text-sm font-semibold hover:bg-[#DC7A34] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {showOtp ? "Verify & continue" : "Create account"}
           </button>
           <p className="text-center text-xs text-[#6B7280]">
             Already have an account?{" "}
-            <a href="/sign-in" className="text-[#6366F1] font-medium hover:underline">Sign in</a>
+            <a href="/sign-in" className="text-[#EF8A46] font-medium hover:underline">Sign in</a>
           </p>
         </div>
       </form>
@@ -616,7 +616,7 @@ const ROLE_OPTIONS: RoleOption[] = [
 
 function ICPChip({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EEF2FF] text-[#4338CA]">
+    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FCEADC] text-[#B85C1F]">
       {label}
     </span>
   );
@@ -650,7 +650,7 @@ function AnimatedStat({ value, label, suffix = "", decimals = 0 }: StatProps) {
       <span className="text-4xl font-bold text-white tabular-nums tracking-tight">
         {displayed}{suffix}
       </span>
-      <span className="text-xs text-indigo-300 text-center leading-snug">{label}</span>
+      <span className="text-xs text-[#E0BEE8] text-center leading-snug">{label}</span>
     </div>
   );
 }
@@ -689,7 +689,7 @@ function DiscoveryPanel({ statValue }: { statValue: number }) {
         <h2 className="text-[2rem] font-bold text-white leading-tight">
           We did your<br />homework.
         </h2>
-        <p className="text-xs text-indigo-400">Before you clicked anything.</p>
+        <p className="text-xs text-[#C99BDD]">Before you clicked anything.</p>
       </div>
 
       <div className="relative flex items-center justify-center w-full" style={{ height: 120 }}>
@@ -782,7 +782,7 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
           <p className="text-sm text-[#6B7280]">{companySummary}</p>
           <button
             type="button"
-            className="inline-flex items-center gap-1 text-xs text-[#6366F1] hover:underline shrink-0"
+            className="inline-flex items-center gap-1 text-xs text-[#EF8A46] hover:underline shrink-0"
             onClick={() => {/* TODO: inline edit */}}
           >
             <Icon icon="solar:pen-2-linear" className="w-3 h-3" />
@@ -794,7 +794,7 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
         <div className="rounded-xl border border-[#E5E7EB] p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">Your ICP</span>
-            <button type="button" className="text-xs text-[#6366F1] hover:underline" onClick={() => {/* TODO */}}>
+            <button type="button" className="text-xs text-[#EF8A46] hover:underline" onClick={() => {/* TODO */}}>
               Edit
             </button>
           </div>
@@ -835,7 +835,7 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
             value={workspaceName}
             onChange={(e) => setWorkspaceName(e.target.value)}
             placeholder={enriched.companyName}
-            className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
+            className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#EF8A46] transition-colors"
           />
         </div>
 
@@ -848,7 +848,7 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
             onChange={(e) => setDefaultWatchContext(e.target.value)}
             placeholder="Describe what a relevant signal looks like for this list…"
             rows={3}
-            className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors resize-none"
+            className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#EF8A46] transition-colors resize-none"
           />
         </div>
 
@@ -868,7 +868,7 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
               onFocus={() => setShowSuggestions(true)}
               onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
               placeholder='Type a company name — e.g. "Clari"'
-              className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
+              className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#EF8A46] transition-colors"
             />
             {showSuggestions && suggestions.length > 0 && (
               <div className="absolute top-[68px] left-0 right-0 z-10 bg-white border border-[#E5E7EB] rounded-lg shadow-lg overflow-hidden">
@@ -920,14 +920,14 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
                   <label
                     key={key}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer transition-colors ${
-                      checked ? "border-[#6366F1] bg-[#EEF2FF] text-[#4F46E5]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
+                      checked ? "border-[#EF8A46] bg-[#FCEADC] text-[#DC7A34]" : "border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleSignal(key)}
-                      className="w-3.5 h-3.5 rounded accent-[#6366F1]"
+                      className="w-3.5 h-3.5 rounded accent-[#EF8A46]"
                     />
                     <span className="truncate">{SIGNAL_TYPES[key].label}</span>
                   </label>
@@ -949,14 +949,14 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
                   type="button"
                   onClick={() => setSelectedRole(opt.id)}
                   className={`flex flex-col items-center gap-2 rounded-xl border-2 px-2 py-3 text-center transition-all ${
-                    isSelected ? "border-[#6366F1] bg-indigo-50" : "border-[#E5E7EB] bg-white hover:border-[#A5B4FC]"
+                    isSelected ? "border-[#EF8A46] bg-orange-50" : "border-[#E5E7EB] bg-white hover:border-[#F5A467]"
                   }`}
                 >
-                  <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSelected ? "bg-[#EEF2FF]" : "bg-[#F3F4F6]"}`}>
-                    <Icon icon={opt.icon} className={`w-4 h-4 ${isSelected ? "text-[#6366F1]" : "text-[#6B7280]"}`} />
+                  <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSelected ? "bg-[#FCEADC]" : "bg-[#F3F4F6]"}`}>
+                    <Icon icon={opt.icon} className={`w-4 h-4 ${isSelected ? "text-[#EF8A46]" : "text-[#6B7280]"}`} />
                   </span>
                   <div>
-                    <p className={`text-xs font-semibold leading-tight ${isSelected ? "text-[#4338CA]" : "text-[#111827]"}`}>
+                    <p className={`text-xs font-semibold leading-tight ${isSelected ? "text-[#B85C1F]" : "text-[#111827]"}`}>
                       {opt.label}
                     </p>
                     <p className="text-[10px] text-[#9CA3AF] mt-0.5 leading-tight">{opt.sublabel}</p>
@@ -973,7 +973,7 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
             type="button"
             onClick={() => selectedRole && onContinue(selectedRole, accounts, signals, workspaceName.trim(), defaultWatchContext.trim())}
             disabled={!selectedRole}
-            className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full rounded-full bg-[#EF8A46] text-white px-6 py-3 text-sm font-semibold hover:bg-[#DC7A34] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Looks right, let's continue
           </button>
@@ -1055,7 +1055,7 @@ function FieldSelect({ label, value, options, onChange }: { label: string; value
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none border border-[#E5E7EB] rounded-lg px-3 py-2.5 pr-9 text-sm text-[#111827] bg-white focus:outline-none focus:border-[#6366F1] transition-colors"
+          className="w-full appearance-none border border-[#E5E7EB] rounded-lg px-3 py-2.5 pr-9 text-sm text-[#111827] bg-white focus:outline-none focus:border-[#EF8A46] transition-colors"
         >
           {options.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
         </select>
@@ -1143,7 +1143,7 @@ function Step3Workspace({ onContinue }: Step3WorkspaceProps) {
                   type="button"
                   onClick={() => startConfiguring(c.id)}
                   className={`flex flex-col items-center gap-2 rounded-xl border-2 px-2 py-4 text-center transition-all ${
-                    openChannel === c.id ? "border-[#6366F1]" : "border-[#E5E7EB] hover:border-[#A5B4FC]"
+                    openChannel === c.id ? "border-[#EF8A46]" : "border-[#E5E7EB] hover:border-[#F5A467]"
                   }`}
                 >
                   <span className="w-10 h-10 rounded-xl bg-white border border-[#F3F4F6] flex items-center justify-center shadow-sm">
@@ -1159,7 +1159,7 @@ function Step3Workspace({ onContinue }: Step3WorkspaceProps) {
                     ) : s === "configuring" ? (
                       <span className="text-xs font-medium text-[#22C55E]">Configuring</span>
                     ) : (
-                      <span className="text-xs font-medium text-[#6366F1]">Connect →</span>
+                      <span className="text-xs font-medium text-[#EF8A46]">Connect →</span>
                     )}
                   </div>
                 </button>
@@ -1169,7 +1169,7 @@ function Step3Workspace({ onContinue }: Step3WorkspaceProps) {
 
           {/* Inline configure panel */}
           {openMeta && (
-            <div className="rounded-xl border border-[#E0E7FF] bg-[#F5F3FF] p-4 flex flex-col gap-3 mt-1">
+            <div className="rounded-xl border border-[#FBE4CE] bg-[#FDF3EA] p-4 flex flex-col gap-3 mt-1">
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-8 rounded-lg bg-white border border-[#F3F4F6] flex items-center justify-center shrink-0">
                   <Icon icon={openMeta.icon} className="w-4 h-4" />
@@ -1185,7 +1185,7 @@ function Step3Workspace({ onContinue }: Step3WorkspaceProps) {
                   value={channelValues[openMeta.id]}
                   onChange={(e) => setChannelValues((prev) => ({ ...prev, [openMeta.id]: e.target.value }))}
                   placeholder={openMeta.idPlaceholder}
-                  className="flex-1 border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors bg-white font-mono"
+                  className="flex-1 border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#EF8A46] transition-colors bg-white font-mono"
                 />
                 <button
                   type="button"
@@ -1219,17 +1219,17 @@ function Step3Workspace({ onContinue }: Step3WorkspaceProps) {
                 <label
                   key={sig.id}
                   className={`flex items-start gap-2 px-3 py-2.5 rounded-lg border text-left cursor-pointer transition-colors ${
-                    checked ? "border-[#6366F1] bg-[#EEF2FF]" : "border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                    checked ? "border-[#EF8A46] bg-[#FCEADC]" : "border-[#E5E7EB] hover:bg-[#F9FAFB]"
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleSignal(sig.id)}
-                    className="w-3.5 h-3.5 mt-0.5 rounded accent-[#6366F1] shrink-0"
+                    className="w-3.5 h-3.5 mt-0.5 rounded accent-[#EF8A46] shrink-0"
                   />
                   <span className="flex flex-col min-w-0">
-                    <span className={`text-sm font-semibold ${checked ? "text-[#4338CA]" : "text-[#111827]"}`}>{sig.label}</span>
+                    <span className={`text-sm font-semibold ${checked ? "text-[#B85C1F]" : "text-[#111827]"}`}>{sig.label}</span>
                     <span className="text-xs text-[#9CA3AF] leading-snug">{sig.description}</span>
                   </span>
                 </label>
@@ -1243,7 +1243,7 @@ function Step3Workspace({ onContinue }: Step3WorkspaceProps) {
           <button
             type="button"
             onClick={handleContinue}
-            className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors"
+            className="w-full rounded-full bg-[#EF8A46] text-white px-6 py-3 text-sm font-semibold hover:bg-[#DC7A34] transition-colors"
           >
             Continue
           </button>
@@ -1311,7 +1311,7 @@ function CoveragePreviewCard({ workspaceName }: { workspaceName: string }) {
 
 // ─── Confetti ─────────────────────────────────────────────────────────────────
 
-const CONFETTI_COLORS = ["#6366F1", "#818CF8", "#A5B4FC", "#10B981", "#34D399", "#FCD34D"];
+const CONFETTI_COLORS = ["#EF8A46", "#8F4EDF", "#F5A467", "#10B981", "#C250A6", "#FCD34D"];
 const CONFETTI_COUNT = 56;
 
 function ConfettiBurst({ show }: { show: boolean }) {
@@ -1410,7 +1410,7 @@ function Step4Loading({ role, workspaceName, onDone }: Step4Props) {
             <Icon
               icon={isReady ? "solar:verified-check-bold" : "solar:magic-stick-3-bold"}
               className={`w-16 h-16 transition-all duration-500 ${
-                isReady ? "text-[#6366F1]" : "text-[#6366F1] animate-pulse"
+                isReady ? "text-[#EF8A46]" : "text-[#EF8A46] animate-pulse"
               }`}
             />
           </div>
@@ -1446,7 +1446,7 @@ function Step4Loading({ role, workspaceName, onDone }: Step4Props) {
           {!isReady && (
             <div className="w-full max-w-[200px] h-0.5 bg-[#E5E7EB] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#6366F1] rounded-full transition-all duration-700 ease-out"
+                className="h-full bg-[#EF8A46] rounded-full transition-all duration-700 ease-out"
                 style={{ width: `${((msgIndex + 1) / FINAL_MESSAGES.length) * 100}%` }}
               />
             </div>
