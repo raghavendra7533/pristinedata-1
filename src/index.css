@@ -315,31 +315,39 @@ All colors MUST be HSL.
 
 /* ─── Sales Intelligence Design System ─────────────────────────────────── */
 [data-theme="si"] {
-  /* Sidebar is always dark purple, independent of light/dark content theme —
-     matches the reference SI product screenshot (icon rail matching the hero purple). */
-  --si-sidebar-bg: #1E1145;
-  --si-sidebar-border: #331D6B;
-  --si-sidebar-text: #B7A9E0;
-  --si-sidebar-text-hover: #F9FAFB;
-  --si-sidebar-active-bg: #4C1D95;
-  --si-sidebar-active-text: #E9D8FD;
-  --si-sidebar-section-label: #8B7BB8;
+  /* Brand palette (exact hex, do not drift):
+     — #EF8A46 orange = primary accent
+     — #5D3288 = solid dark section background (sidebar, hero, dark panels)
+     — #C250A6 / #8F4EDF = gradient pair reserved for small gradient moments
+       only (logo mark, thin underlines, icon accents) — never a background/fill. */
+  --si-gradient-accent: linear-gradient(135deg, #C250A6 0%, #8F4EDF 100%);
+
+  /* Sidebar is always the solid dark brand background, independent of
+     light/dark content theme. */
+  --si-sidebar-bg: #5D3288;
+  --si-sidebar-border: #6C4197;
+  --si-sidebar-text: #D8C7E8;
+  --si-sidebar-text-hover: #FFFFFF;
+  --si-sidebar-active-bg: rgba(239, 138, 70, 0.18);
+  --si-sidebar-active-text: #EF8A46;
+  --si-sidebar-section-label: #A88FC4;
 
   --si-bg: #F4F5F7;
   --si-card-bg: #FFFFFF;
   --si-card-border: #E5E7EB;
   --si-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
 
-  --si-primary: #6D28D9;
-  --si-primary-hover: #5B21B6;
+  --si-primary: #EF8A46;
+  --si-primary-hover: #DC7A34;
   --si-primary-text: #FFFFFF;
 
-  /* Hero banner gradient (top-of-dashboard greeting card) */
-  --si-hero-gradient: linear-gradient(135deg, #4338CA 0%, #7C3AED 55%, #9333EA 100%);
+  /* Hero banner background (top-of-dashboard greeting card) — solid brand dark,
+     per "never as backgrounds or fills" rule for the gradient pair. */
+  --si-hero-gradient: #5D3288;
 
   /* Light chip / pill accent — used for "Try a search"-style buttons and tags */
-  --si-chip-bg: #EEF2FF;
-  --si-chip-fg: #4338CA;
+  --si-chip-bg: #FCEADC;
+  --si-chip-fg: #B85C1F;
 
   /* Status card accents (Account created / List created / Launch / Track) */
   --si-status-green-bg: #ECFDF5;
@@ -396,21 +404,21 @@ All colors MUST be HSL.
 }
 
 .dark [data-theme="si"] {
-  /* Sidebar stays the same deep purple as light mode — only content area shifts. */
+  /* Sidebar stays the same solid brand dark as light mode — only content area shifts. */
 
   --si-bg: #0F172A;
   --si-card-bg: #1E2433;
   --si-card-border: #2D3748;
   --si-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
 
-  --si-primary: #7C3AED;
-  --si-primary-hover: #8B5CF6;
+  --si-primary: #EF8A46;
+  --si-primary-hover: #F5A467;
   --si-primary-text: #FFFFFF;
 
-  --si-hero-gradient: linear-gradient(135deg, #312E81 0%, #5B21B6 55%, #6D28D9 100%);
+  --si-hero-gradient: #5D3288;
 
-  --si-chip-bg: #1E1B4B;
-  --si-chip-fg: #A5B4FC;
+  --si-chip-bg: #4A2A63;
+  --si-chip-fg: #F5A467;
 
   --si-status-green-bg: rgba(5, 150, 105, 0.15);
   --si-status-green-fg: #34D399;

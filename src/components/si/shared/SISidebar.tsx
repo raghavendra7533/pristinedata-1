@@ -76,7 +76,7 @@ export function SISidebar() {
       <div className="flex items-center justify-center w-full py-4 border-b" style={{ borderColor: "var(--si-sidebar-border)" }}>
         <div
           className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
-          style={{ backgroundColor: "var(--si-primary)" }}
+          style={{ background: "var(--si-gradient-accent)" }}
         >
           P
         </div>
@@ -98,7 +98,7 @@ export function SISidebar() {
               }}
               onMouseEnter={(e) => {
                 if (!active) {
-                  (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(196,181,253,0.1)";
+                  (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(239,138,70,0.12)";
                   (e.currentTarget as HTMLElement).style.color = "var(--si-sidebar-text-hover)";
                 }
               }}

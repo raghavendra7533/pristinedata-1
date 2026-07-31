@@ -387,8 +387,8 @@ export default function SIDashboard() {
             borderRadius: 14,
             padding: "24px 28px",
             background: "var(--si-hero-gradient)",
-            border: "1px solid rgba(147,51,234,0.25)",
-            boxShadow: "0 0 40px rgba(99,102,241,0.08), inset 0 1px 0 rgba(255,255,255,0.04)",
+            border: "1px solid rgba(239,138,70,0.3)",
+            boxShadow: "0 0 40px rgba(239,138,70,0.1), inset 0 1px 0 rgba(255,255,255,0.04)",
             position: "relative",
             display: "flex",
             alignItems: "center",
@@ -400,7 +400,7 @@ export default function SIDashboard() {
           <div style={{
             position: "absolute", top: 0, right: 0, bottom: 0,
             width: 220, borderRadius: "0 14px 14px 0",
-            background: "radial-gradient(ellipse at top right, rgba(196,181,253,0.18) 0%, transparent 65%)",
+            background: "radial-gradient(ellipse at top right, rgba(194,80,166,0.22) 0%, rgba(143,78,223,0.14) 40%, transparent 65%)",
             pointerEvents: "none", zIndex: 0,
           }} />
 
@@ -411,8 +411,8 @@ export default function SIDashboard() {
                 display: "inline-block",
                 fontSize: 9, fontWeight: 800, letterSpacing: "0.08em",
                 padding: "3px 8px", borderRadius: 5, marginBottom: 8,
-                backgroundColor: heroMessage?.category === "signal" ? "rgba(124,58,237,0.18)" : "rgba(239,68,68,0.18)",
-                color: heroMessage?.category === "signal" ? "#C4B5FD" : "#FCA5A5",
+                backgroundColor: heroMessage?.category === "signal" ? "rgba(239,138,70,0.2)" : "rgba(239,68,68,0.18)",
+                color: heroMessage?.category === "signal" ? "#F5A467" : "#FCA5A5",
               }}
             >
               {heroMessage ? (heroMessage.category === "signal" ? "FRESH SIGNAL" : "NEEDS ACTION") : "ALL CAUGHT UP"}
