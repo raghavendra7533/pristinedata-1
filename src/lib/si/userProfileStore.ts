@@ -14,6 +14,8 @@ interface UserProfile {
   linkedin?: string;
   watchedDomains?: string[];
   connectedNotetaker?: string | null;
+  workspaceName?: string;
+  defaultWatchContext?: string;
   // Not yet captured by onboarding UI (out of scope for this task) — defaults
   // to founder_doing_both, which is the safe "no persona weighting" behavior.
   persona: Persona;

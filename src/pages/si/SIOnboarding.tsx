@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useUserProfileStore } from "@/lib/si/userProfileStore";
@@ -115,19 +115,45 @@ function mockEnrichDomain(domain: string): EnrichedCompany {
 
 // ─── Step Dots ────────────────────────────────────────────────────────────────
 
-function OnboardingDots({ step, total }: { step: number; total: number }) {
+const STEP_LABELS = ["Account", "Your Profile", "Workspace"];
+
+function StepIndicator({ step }: { step: number }) {
   return (
-    <div className="flex items-center gap-2">
-      {Array.from({ length: total }, (_, i) => (
-        <div
-          key={i}
-          className={`rounded-full transition-all ${
-            i + 1 === step
-              ? "w-8 h-1.5 bg-[#6366F1]"
-              : "w-4 h-1.5 bg-[#E5E7EB]"
-          }`}
-        />
-      ))}
+    <div className="flex items-center w-full max-w-xs">
+      {STEP_LABELS.map((label, i) => {
+        const n = i + 1;
+        const isComplete = n < step;
+        const isCurrent = n === step;
+        return (
+          <React.Fragment key={label}>
+            <div className="flex flex-col items-center gap-1.5 shrink-0">
+              <div
+                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
+                  isComplete || isCurrent
+                    ? "bg-[#6366F1] text-white"
+                    : "bg-white border-2 border-[#E5E7EB] text-[#9CA3AF]"
+                }`}
+              >
+                {isComplete ? <Icon icon="solar:check-circle-bold" className="w-4 h-4" /> : n}
+              </div>
+              <span
+                className={`text-[11px] font-medium whitespace-nowrap ${
+                  isCurrent ? "text-[#111827]" : isComplete ? "text-[#6B7280]" : "text-[#9CA3AF]"
+                }`}
+              >
+                {label}
+              </span>
+            </div>
+            {n < STEP_LABELS.length && (
+              <div
+                className={`flex-1 h-px mx-2 mb-4 transition-colors ${
+                  isComplete ? "bg-[#6366F1]" : "bg-[#E5E7EB]"
+                }`}
+              />
+            )}
+          </React.Fragment>
+        );
+      })}
     </div>
   );
 }
@@ -296,64 +322,92 @@ function FloatingSignalFeed() {
   );
 }
 
-// Step 2 — Radar sonar rings behind the counters
+// ─── 6-box OTP input ──────────────────────────────────────────────────────────
 
-function RadarRings() {
+interface OtpBoxesProps {
+  value: string[];
+  onChange: (next: string[]) => void;
+}
+
+function OtpBoxes({ value, onChange }: OtpBoxesProps) {
+  const refs = useRef<(HTMLInputElement | null)[]>([]);
+
+  function setDigit(i: number, raw: string) {
+    const digit = raw.replace(/\D/g, "").slice(-1);
+    const next = [...value];
+    next[i] = digit;
+    onChange(next);
+    if (digit && i < value.length - 1) refs.current[i + 1]?.focus();
+  }
+
+  function handleKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !value[i] && i > 0) {
+      refs.current[i - 1]?.focus();
+    }
+  }
+
   return (
-    <>
-      <style>{`
-        @keyframes radar-ring {
-          0%   { transform: scale(0.4); opacity: 0.5; }
-          100% { transform: scale(2.6); opacity: 0; }
-        }
-      `}</style>
-      {[0, 1, 2].map((i) => (
-        <div
+    <div className="flex items-center gap-2">
+      {value.map((digit, i) => (
+        <input
           key={i}
-          className="absolute rounded-full border border-indigo-500/35"
-          style={{
-            width: 120, height: 120,
-            top: "50%", left: "50%",
-            marginTop: -60, marginLeft: -60,
-            animation: `radar-ring 2.6s ease-out ${i * 0.87}s infinite`,
-          }}
+          ref={(el) => (refs.current[i] = el)}
+          type="text"
+          inputMode="numeric"
+          maxLength={1}
+          value={digit}
+          autoFocus={i === 0}
+          onChange={(e) => setDigit(i, e.target.value)}
+          onKeyDown={(e) => handleKeyDown(i, e)}
+          className="w-11 h-12 text-center text-lg font-semibold border border-[#E5E7EB] rounded-lg text-[#111827] focus:outline-none focus:border-[#6366F1] transition-colors"
         />
       ))}
-    </>
+    </div>
   );
 }
 
-
-
 function Step1Email({ onSubmit }: Step1Props) {
   const [email, setEmail]         = useState("");
-  const [name, setName]           = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName]   = useState("");
   const [password, setPassword]   = useState("");
   const [linkedin, setLinkedin]   = useState("");
   const [showPw, setShowPw]       = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [showOtp, setShowOtp]     = useState(false);
-  const [otp, setOtp]             = useState("");
+  const [otp, setOtp]             = useState<string[]>(Array(6).fill(""));
+  const [justResent, setJustResent] = useState(false);
 
   const emailValid   = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const nameValid    = name.trim().length > 0;
+  const nameValid    = firstName.trim().length > 0 && lastName.trim().length > 0;
   const passwordValid = password.length >= 8;
   const canSubmit    = emailValid && nameValid && passwordValid;
+  const otpComplete  = otp.every((d) => d !== "");
 
   const emailError    = submitted && !emailValid    ? "Enter a valid work email." : submitted && isPersonalEmail(email) ? "Use your work email." : "";
-  const nameError     = submitted && !nameValid     ? "Name is required." : "";
+  const nameError     = submitted && !nameValid     ? "First and last name are required." : "";
   const passwordError = submitted && !passwordValid ? "At least 8 characters." : "";
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
-    if (!canSubmit) return;
-    if (isPersonalEmail(email)) return;
     if (!showOtp) {
+      setSubmitted(true);
+      if (!canSubmit || isPersonalEmail(email)) return;
       setShowOtp(true);
       return;
     }
-    onSubmit({ email, name: name.trim(), password, linkedin: linkedin.trim() });
+    if (!otpComplete) return;
+    onSubmit({ email, name: `${firstName.trim()} ${lastName.trim()}`.trim(), password, linkedin: linkedin.trim() });
+  }
+
+  function handleResend() {
+    setJustResent(true);
+    setTimeout(() => setJustResent(false), 2000);
+  }
+
+  function handleUseDifferentEmail() {
+    setShowOtp(false);
+    setOtp(Array(6).fill(""));
   }
 
   const panel = (
@@ -362,7 +416,7 @@ function Step1Email({ onSubmit }: Step1Props) {
         <h2 className="text-[2rem] font-bold text-white leading-tight">
           Live signals.<br />Right now.
         </h2>
-        
+        <p className="text-xs text-indigo-300">Accounts matching your ICP — already moving</p>
       </div>
       <FloatingSignalFeed />
     </div>
@@ -371,7 +425,7 @@ function Step1Email({ onSubmit }: Step1Props) {
   const mobileTop = (
     <div className="w-full flex items-center justify-between px-6 py-4">
       <img src={logoLight} alt="Pristine" className="h-6 w-auto" />
-      <OnboardingDots step={1} total={3} />
+      <StepIndicator step={1} />
     </div>
   );
 
@@ -379,7 +433,7 @@ function Step1Email({ onSubmit }: Step1Props) {
     <SplitLayout panel={panel} mobileTop={mobileTop}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <OnboardingDots step={1} total={3} />
+          <StepIndicator step={1} />
           <h1 className="text-2xl font-semibold text-[#0F0F0F] mt-3">Create your account</h1>
           <p className="text-sm text-[#6B7280]">Start finding pipeline in under 2 minutes</p>
         </div>
@@ -391,30 +445,68 @@ function Step1Email({ onSubmit }: Step1Props) {
             id="email"
             type="email"
             value={email}
+            disabled={showOtp}
             onChange={(e) => { setEmail(e.target.value); setSubmitted(false); }}
             placeholder="you@company.com"
-            autoFocus
-            className={`border rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors ${
+            autoFocus={!showOtp}
+            className={`border rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
               emailError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
             }`}
           />
           {emailError && <p className="text-xs text-red-500">{emailError}</p>}
         </div>
 
-        {/* Full name */}
+        {/* First / Last name */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="firstName" className="text-sm font-medium text-[#374151]">First name</label>
+            <input
+              id="firstName"
+              type="text"
+              value={firstName}
+              disabled={showOtp}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Alex"
+              className={`border rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
+                nameError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
+              }`}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="lastName" className="text-sm font-medium text-[#374151]">Last name</label>
+            <input
+              id="lastName"
+              type="text"
+              value={lastName}
+              disabled={showOtp}
+              onChange={(e) => setLastName(e.target.value)}
+              placeholder="Smith"
+              className={`border rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
+                nameError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
+              }`}
+            />
+          </div>
+          {nameError && <p className="text-xs text-red-500 col-span-2">{nameError}</p>}
+        </div>
+
+        {/* LinkedIn — optional */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="name" className="text-sm font-medium text-[#374151]">Full name</label>
-          <input
-            id="name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Alex Smith"
-            className={`border rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors ${
-              nameError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
-            }`}
-          />
-          {nameError && <p className="text-xs text-red-500">{nameError}</p>}
+          <div className="flex items-center justify-between">
+            <label htmlFor="linkedin" className="text-sm font-medium text-[#374151]">LinkedIn URL</label>
+            <span className="text-xs text-[#9CA3AF]">Optional</span>
+          </div>
+          <div className="relative">
+            <Icon icon="solar:linkedin-bold" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
+            <input
+              id="linkedin"
+              type="url"
+              value={linkedin}
+              disabled={showOtp}
+              onChange={(e) => setLinkedin(e.target.value)}
+              placeholder="linkedin.com/in/yourname"
+              className="w-full border border-[#E5E7EB] rounded-lg pl-9 pr-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280]"
+            />
+          </div>
         </div>
 
         {/* Password */}
@@ -425,16 +517,18 @@ function Step1Email({ onSubmit }: Step1Props) {
               id="password"
               type={showPw ? "text" : "password"}
               value={password}
+              disabled={showOtp}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 8 characters"
-              className={`w-full border rounded-lg px-3 py-2.5 pr-10 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors ${
+              className={`w-full border rounded-lg px-3 py-2.5 pr-10 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none transition-colors disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
                 passwordError ? "border-red-400 focus:border-red-400" : "border-[#E5E7EB] focus:border-[#6366F1]"
               }`}
             />
             <button
               type="button"
+              disabled={showOtp}
               onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280] disabled:hover:text-[#9CA3AF]"
             >
               <Icon icon={showPw ? "solar:eye-closed-linear" : "solar:eye-linear"} className="w-4 h-4" />
             </button>
@@ -442,46 +536,30 @@ function Step1Email({ onSubmit }: Step1Props) {
           {passwordError && <p className="text-xs text-red-500">{passwordError}</p>}
         </div>
 
-        {/* LinkedIn — optional */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="linkedin" className="text-sm font-medium text-[#374151]">LinkedIn profile</label>
-            <span className="text-xs text-[#9CA3AF]">Optional · helps personalise your workspace</span>
-          </div>
-          <div className="relative">
-            <Icon icon="solar:linkedin-bold" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]" />
-            <input
-              id="linkedin"
-              type="url"
-              value={linkedin}
-              onChange={(e) => setLinkedin(e.target.value)}
-              placeholder="linkedin.com/in/yourname"
-              className="w-full border border-[#E5E7EB] rounded-lg pl-9 pr-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
-            />
-          </div>
-        </div>
-
         {/* OTP — appears after Create account is submitted */}
         {showOtp && (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="otp" className="text-sm font-medium text-[#374151]">OTP</label>
-            <input
-              id="otp"
-              type="text"
-              inputMode="numeric"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              placeholder="Enter OTP"
-              autoFocus
-              className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
-            />
-            <p className="text-xs text-[#6B7280]">OTP sent to your email</p>
+          <div className="flex flex-col gap-2">
+            <p className="flex items-center gap-1.5 text-xs text-[#166534]">
+              <Icon icon="solar:check-circle-bold" className="w-4 h-4 text-[#22C55E]" />
+              Code sent to <span className="font-medium">{email}</span>
+            </p>
+            <OtpBoxes value={otp} onChange={setOtp} />
+            <p className="text-xs text-[#6B7280]">
+              <button type="button" onClick={handleResend} className="text-[#6366F1] font-medium hover:underline">
+                {justResent ? "Code resent!" : "Resend code"}
+              </button>
+              {" · "}
+              <button type="button" onClick={handleUseDifferentEmail} className="text-[#6366F1] font-medium hover:underline">
+                Use a different email
+              </button>
+            </p>
           </div>
         )}
 
         <div className="flex flex-col gap-3 pt-1">
           <button
             type="submit"
+            disabled={showOtp && !otpComplete}
             className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {showOtp ? "Verify & continue" : "Create account"}
@@ -574,7 +652,13 @@ function AnimatedStat({ value, label, suffix = "", decimals = 0 }: StatProps) {
 interface Step2DiscoveryProps {
   enriched: EnrichedCompany;
   icp: ICPConfig;
-  onContinue: (role: RoleId, accounts: string[], signals: SignalType[]) => void;
+  onContinue: (
+    role: RoleId,
+    accounts: string[],
+    signals: SignalType[],
+    workspaceName: string,
+    defaultWatchContext: string
+  ) => void;
 }
 
 const STEP2_SIGNAL_KEYS: SignalType[] = ["new_funding", "hiring_surge", "tech_change", "job_posting"];
@@ -620,6 +704,8 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
   const [inputValue, setInputValue] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [signals, setSignals] = useState<SignalType[]>(STEP2_SIGNAL_KEYS);
+  const [workspaceName, setWorkspaceName] = useState(enriched.companyName);
+  const [defaultWatchContext, setDefaultWatchContext] = useState("");
   // TODO: Replace mock stats with real enrichment API response
   const companySummary = [
     enriched.companyName,
@@ -669,13 +755,9 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
         <p className="text-xs text-indigo-400">Before you clicked anything.</p>
       </div>
 
-      {/* Radar + counters */}
-      <div className="relative flex items-center justify-center w-full" style={{ height: 170 }}>
-        <RadarRings />
-        <div className="relative z-10 flex gap-12">
-          <AnimatedStat value={847} label="Leads scanned" />
-          <AnimatedStat value={31} label="Documents classified" />
-        </div>
+      {/* Counter */}
+      <div className="relative flex items-center justify-center w-full" style={{ height: 120 }}>
+        <AnimatedStat value={30234} label="Leads scanned" />
       </div>
 
       <ContentCoverageCard />
@@ -683,9 +765,8 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
   );
 
   const mobileTop = (
-    <div className="w-full flex items-center justify-around px-6 py-4">
-      <AnimatedStat value={847} label="Leads scanned" />
-      <AnimatedStat value={31} label="Documents classified" />
+    <div className="w-full flex items-center justify-center px-6 py-4">
+      <AnimatedStat value={30234} label="Leads scanned" />
     </div>
   );
 
@@ -696,7 +777,7 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
       panelTagline="We started working before you signed up."
     >
       <div className="flex flex-col gap-6">
-        <OnboardingDots step={2} total={3} />
+        <StepIndicator step={2} />
 
         {/* Status pill */}
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-xs font-medium text-[#166534] self-start">
@@ -757,12 +838,38 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
           </div>
         </div>
 
+        {/* Name */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="workspaceName" className="text-sm font-medium text-[#374151]">Name</label>
+          <input
+            id="workspaceName"
+            type="text"
+            value={workspaceName}
+            onChange={(e) => setWorkspaceName(e.target.value)}
+            placeholder={enriched.companyName}
+            className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors"
+          />
+        </div>
+
+        {/* Default watch context */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="defaultWatchContext" className="text-sm font-medium text-[#374151]">Default watch context</label>
+          <textarea
+            id="defaultWatchContext"
+            value={defaultWatchContext}
+            onChange={(e) => setDefaultWatchContext(e.target.value)}
+            placeholder="Describe what a relevant signal looks like for this list…"
+            rows={3}
+            className="border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#6366F1] transition-colors resize-none"
+          />
+        </div>
+
         {/* Accounts + Signals container */}
         <div className="rounded-xl border border-[#E5E7EB] p-4 flex flex-col gap-4">
-          {/* Add Accounts */}
+          {/* Target Accounts */}
           <div className="flex flex-col gap-2 relative">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">Add accounts</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">Target accounts</span>
               <span className="text-xs text-[#9CA3AF]">{accounts.length}/20</span>
             </div>
             <input
@@ -876,7 +983,7 @@ function Step2Discovery({ enriched, icp, onContinue }: Step2DiscoveryProps) {
         <div className="flex flex-col gap-2 pt-1">
           <button
             type="button"
-            onClick={() => selectedRole && onContinue(selectedRole, accounts, signals)}
+            onClick={() => selectedRole && onContinue(selectedRole, accounts, signals, workspaceName.trim(), defaultWatchContext.trim())}
             disabled={!selectedRole}
             className="w-full rounded-full bg-[#6366F1] text-white px-6 py-3 text-sm font-semibold hover:bg-[#4F46E5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
@@ -1106,7 +1213,13 @@ export default function SIOnboarding() {
     setStep(2);
   }
 
-  function handleStep2Continue(selectedRole: RoleId, accounts: string[], signals: SignalType[]) {
+  function handleStep2Continue(
+    selectedRole: RoleId,
+    accounts: string[],
+    signals: SignalType[],
+    workspaceName: string,
+    defaultWatchContext: string
+  ) {
     setRole(selectedRole);
     setProfile({
       company: enriched.companyName,
@@ -1114,6 +1227,8 @@ export default function SIOnboarding() {
       role: selectedRole,
       watchedDomains: accounts,
       signalPreferences: signals,
+      ...(workspaceName ? { workspaceName } : {}),
+      ...(defaultWatchContext ? { defaultWatchContext } : {}),
     });
     setStep(3);
   }
