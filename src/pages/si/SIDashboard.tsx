@@ -563,8 +563,11 @@ export default function SIDashboard() {
           </div>
         )}
 
+        {/* ── ACTIONS NEEDED + WATCHLIST SIGNALS: side-by-side ─────────── */}
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+
         {/* ── ACTIONS NEEDED ──────────────────────────────────────────── */}
-        <div>
+        <div style={{ flex: 1, minWidth: 320 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: "#EF4444", display: "inline-block" }} />
             <span style={labelStyle}>
@@ -647,7 +650,7 @@ export default function SIDashboard() {
         </div>
 
         {/* ── WATCHLIST SIGNALS ───────────────────────────────────────── */}
-        <div>
+        <div style={{ flex: 1, minWidth: 320 }}>
           <div>
             <div>
               {/* Section header */}
@@ -827,6 +830,8 @@ export default function SIDashboard() {
               </div>
             </div>
           </div>
+        </div>
+
         </div>
       </div>
     </div>
