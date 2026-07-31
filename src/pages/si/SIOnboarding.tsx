@@ -185,9 +185,15 @@ function SplitLayout({ children, panel, panelTagline = "Your pipeline, before yo
       )}
 
       {/* Left — content (independently scrollable) */}
-      <div className="flex-1 bg-white flex items-center justify-center px-6 py-10 md:py-10 order-first md:order-first overflow-y-auto min-h-0">
-        <div className="w-full max-w-md">
-          {children}
+      <div className="flex-1 bg-white order-first md:order-first overflow-y-auto min-h-0">
+        {/* min-h-full (not h-full) lets this grow taller than the viewport instead of
+            clipping — flex centering + overflow-y-auto on the same element cuts off
+            the top of tall content because the scroll container can't reach above
+            the centered midpoint. */}
+        <div className="min-h-full flex items-center justify-center px-6 py-10">
+          <div className="w-full max-w-md">
+            {children}
+          </div>
         </div>
       </div>
 
