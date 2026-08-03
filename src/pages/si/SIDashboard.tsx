@@ -567,7 +567,15 @@ export default function SIDashboard() {
         <div style={{ display: "flex", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
 
         {/* ── ACTIONS NEEDED ──────────────────────────────────────────── */}
-        <div style={{ flex: 1, minWidth: 320 }}>
+        <div
+          style={{
+            flex: 1, minWidth: 320,
+            backgroundColor: "rgba(143,78,223,0.045)",
+            border: "1px solid rgba(143,78,223,0.16)",
+            borderRadius: 12,
+            padding: 16,
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: "#EF4444", display: "inline-block" }} />
             <span style={labelStyle}>
@@ -815,19 +823,6 @@ export default function SIDashboard() {
                 })}
               </div>
               )}
-
-              {/* View all signals link */}
-              <div style={{ textAlign: "center", paddingTop: 12 }}>
-                <button
-                  onClick={() => navigate("/si/watchlist")}
-                  style={{
-                    background: "none", border: "none", cursor: "pointer",
-                    fontSize: 12, fontWeight: 600, color: "var(--si-primary)",
-                  }}
-                >
-                  View all signals →
-                </button>
-              </div>
             </div>
           </div>
         </div>
